@@ -12,6 +12,7 @@ interface InstantCheckoutModalProps {
     priceUsd: number;
     durationDays?: number;
     cpdPoints?: number;
+    certificationSlug?: string;
   };
   isOpen: boolean;
   onClose: () => void;
@@ -43,6 +44,7 @@ export function InstantCheckoutModal({ course, isOpen, onClose, currentUser }: I
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           courseId: course.id,
+          certificationSlug: course.certificationSlug,
           email,
           firstName,
           lastName,

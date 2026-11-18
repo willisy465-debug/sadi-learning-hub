@@ -7,6 +7,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const {
       courseId,
+      certificationSlug,
       email,
       firstName,
       lastName,
@@ -16,23 +17,34 @@ export async function POST(request: Request) {
       paymentMethod = 'INSTANT_DEMO',
     } = body;
 
-    if (!courseId) {
-      return NextResponse.json({ error: 'Course ID is required' }, { status: 400 });
+    if (!courseId && !certificationSlug) {
+      return NextResponse.json({ error: 'Course ID or certification is required' }, { status: 400 });
     }
 
-    // 1. Fetch Course details
+    // 1. Fetch Course details (or materialise certification programme)
     let course;
-    try {
-      course = await prisma.course.findUnique({ where: { id: courseId } });
-    } catch (e) {
-      console.warn('Prisma lookup failed, finding by code or fallback:', e);
+    if (certificationSlug) {
+      try {
+        const { ensureCertificationCourse } = await import('@/lib/ensure-certification-course');
+        course = await ensureCertificationCourse(certificationSlug);
+      } catch (e) {
+        console.warn('Certification ensure failed:', e);
+        course = null;
+      }
     }
 
-    if (!course) {
-      // Fallback course search by code or ID
+    if (!course && courseId) {
+      try {
+        course = await prisma.course.findUnique({ where: { id: courseId } });
+      } catch (e) {
+        console.warn('Prisma lookup failed, finding by code or fallback:', e);
+      }
+    }
+
+    if (!course && courseId) {
       try {
         course = await prisma.course.findFirst({
-          where: { OR: [{ id: courseId }, { code: courseId }] },
+          where: { OR: [{ id: courseId }, { code: courseId }, { slug: courseId }] },
         });
       } catch (e) {
         course = null;

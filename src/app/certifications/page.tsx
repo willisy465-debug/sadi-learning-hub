@@ -1,101 +1,80 @@
 'use client';
 
-import React, { useMemo, useState, Suspense } from 'react';
+import React, { useEffect, useMemo, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   Award,
   ArrowRight,
-  CheckCircle2,
-  Shield,
-  Globe2,
-  Send,
-  BookOpen,
+  Search,
   BadgeCheck,
+  Loader2,
+  CreditCard,
 } from 'lucide-react';
+import {
+  CERTIFICATIONS_CATALOG,
+  getCertificationsByBody,
+  searchCertifications,
+  type CatalogCertification,
+  type CertificationBody,
+} from '@/lib/certifications-catalog';
+import { InstantCheckoutModal } from '@/components/checkout/InstantCheckoutModal';
 
-const AAPM_CERTS = [
-  'Master Project Manager® (MPM)',
-  'Certified International Project Manager® (CIPM®)',
-  'Chartered Accredited Project Manager® (ChPM)',
-  'Certified Project Risk Manager™ (CPRM)',
-  'Certified Project Portfolio Manager™ (CPPM)',
-  'Certified Planning Engineer™ (CPE)',
-  'Certified Supply Chain Management™ (CSCM)',
-  'Certified Oil and Gas Project Manager™ (COG-PM)',
-];
-
-const GAFM_CERTS = [
-  'Chartered Risk Manager Professional™ (ChRMP)',
-  'Chartered Financial Director™ (ChFD)',
-  'Accredited Financial Analyst® (AFA)',
-  'Master Financial Planner® (MFP)',
-  'Certified Compliance Professional™ (CCP)',
-  'Certified Operational Risk Manager™ (CORM)',
-  'Certified Crypto Wealth Manager™ (CCWM)',
-  'Accredited Investment Manager™ (AIM)',
-];
-
-function CertificationsContent() {
+function CertificationsCatalogue() {
   const searchParams = useSearchParams();
-  const initialBody = (searchParams.get('body') || 'AAPM').toUpperCase() === 'GAFM' ? 'GAFM' : 'AAPM';
-  const [body, setBody] = useState<'AAPM' | 'GAFM'>(initialBody);
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    organisation: '',
-    country: 'South Africa',
-    certification: '',
-    experience: '',
-    comments: '',
-  });
+  const initialBody =
+    (searchParams.get('body') || 'AAPM').toUpperCase() === 'GAFM' ? 'GAFM' : 'AAPM';
 
-  const certOptions = useMemo(() => (body === 'AAPM' ? AAPM_CERTS : GAFM_CERTS), [body]);
+  const [body, setBody] = useState<CertificationBody>(initialBody);
+  const [query, setQuery] = useState('');
+  const [tier, setTier] = useState<string>('ALL');
+  const [checkoutCourse, setCheckoutCourse] = useState<any>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [ensuringSlug, setEnsuringSlug] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+  useEffect(() => {
+    const b = (searchParams.get('body') || '').toUpperCase();
+    if (b === 'AAPM' || b === 'GAFM') setBody(b);
+  }, [searchParams]);
+
+  const list = useMemo(() => {
+    let items = searchCertifications(query, body);
+    if (tier !== 'ALL') items = items.filter((c) => c.tier === tier);
+    return items;
+  }, [body, query, tier]);
+
+  const counts = {
+    aapm: getCertificationsByBody('AAPM').length,
+    gafm: getCertificationsByBody('GAFM').length,
+    total: CERTIFICATIONS_CATALOG.length,
+  };
+
+  const startCheckout = async (cert: CatalogCertification) => {
+    setError('');
+    setEnsuringSlug(cert.slug);
     try {
-      const preferred =
-        form.certification ||
-        (body === 'AAPM' ? 'AAPM Certification Programme' : 'GAFM Certification Programme');
-      const res = await fetch('/api/corporate/request', {
+      const res = await fetch('/api/certifications/ensure', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          organisationName: form.organisation || `${form.fullName} (Individual)`,
-          contactPerson: form.fullName,
-          contactEmail: form.email,
-          contactPhone: form.phone,
-          country: form.country,
-          preferredCourse: `${body}: ${preferred}`,
-          participantCount: 1,
-          preferredDates: 'Flexible / self-paced',
-          deliveryMode: 'CERTIFICATION_PROGRAMME',
-          comments: [
-            `Certification body: ${body}`,
-            form.experience ? `Experience: ${form.experience}` : '',
-            form.comments || '',
-          ]
-            .filter(Boolean)
-            .join('\n'),
-        }),
+        body: JSON.stringify({ slug: cert.slug }),
       });
-      if (!res.ok) throw new Error('Failed to submit');
-      setSubmitted(true);
-    } catch {
-      alert('Could not submit your certification interest. Please email info@saditraining.com.');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not prepare certification');
+      setCheckoutCourse({
+        ...data.course,
+        certificationSlug: cert.slug,
+      });
+      setCheckoutOpen(true);
+    } catch (err: any) {
+      setError(err.message || 'Checkout preparation failed');
     } finally {
-      setLoading(false);
+      setEnsuringSlug(null);
     }
   };
 
   return (
     <div className="pb-20">
-      {/* Hero — brand first, one composition */}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-navy via-brand-navyDark to-[#365E49]">
         <div
           className="absolute inset-0 opacity-40 pointer-events-none"
@@ -104,278 +83,153 @@ function CertificationsContent() {
               'radial-gradient(circle at 15% 30%, rgba(162,206,183,0.35), transparent 40%), radial-gradient(circle at 85% 20%, rgba(255,255,255,0.1), transparent 35%)',
           }}
         />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 sm:pt-20 sm:pb-24">
-          <p className="font-display text-brand-sage text-sm sm:text-base font-semibold tracking-[0.2em] uppercase mb-4">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-18 sm:pb-20">
+          <p className="font-display text-brand-sage text-sm font-semibold tracking-[0.2em] uppercase mb-3">
             Southern Africa Development Institute
           </p>
-          <h1 className="font-display text-4xl sm:text-6xl font-black text-white tracking-tight max-w-3xl leading-[1.05]">
-            Professional Certifications
+          <h1 className="font-display text-4xl sm:text-5xl font-black text-white tracking-tight max-w-3xl leading-[1.05]">
+            AAPM® & GAFM® Certification Catalogue
           </h1>
-          <p className="mt-5 text-base sm:text-lg text-white/85 max-w-2xl leading-relaxed">
-            Earn globally recognised credentials through SADI’s affiliation with the American Academy
-            of Project Management® (AAPM®) and the Global Academy of Finance & Management® (GAFM®).
+          <p className="mt-4 text-base text-white/85 max-w-2xl leading-relaxed">
+            Browse {counts.total} board designations from SADI’s affiliated certification bodies. Choose a
+            pathway, pay securely, then study and sit the assessment online.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#apply"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-sage text-brand-navyDark font-bold text-sm shadow-sage hover:bg-[#8FC4A8] transition-colors"
-            >
-              Apply for certification
-              <ArrowRight className="w-4 h-4" />
-            </a>
+          <div className="mt-6 flex flex-wrap gap-3 text-xs text-white/80">
+            <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/20">
+              {counts.aapm} AAPM programmes
+            </span>
+            <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/20">
+              {counts.gafm} GAFM programmes
+            </span>
             <Link
               href="/verify"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/40 text-white font-semibold text-sm hover:bg-white/10 transition-colors"
+              className="px-3 py-1.5 rounded-full bg-brand-sage/20 border border-brand-sage/40 text-brand-sage font-semibold inline-flex items-center gap-1"
             >
-              <BadgeCheck className="w-4 h-4 text-brand-sage" />
-              Verify a certificate
+              <BadgeCheck className="w-3.5 h-3.5" />
+              Verify certificate
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Body selector */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-20 space-y-6">
         <div className="bg-white border border-udemy-grayBorder rounded-2xl shadow-sm p-2 flex flex-col sm:flex-row gap-2">
           <button
             type="button"
-            onClick={() => {
-              setBody('AAPM');
-              setForm((f) => ({ ...f, certification: '' }));
-            }}
+            onClick={() => setBody('AAPM')}
             className={`flex-1 px-5 py-4 rounded-xl text-left transition-colors ${
-              body === 'AAPM'
-                ? 'bg-brand-navy text-white'
-                : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              body === 'AAPM' ? 'bg-brand-navy text-white' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
             }`}
           >
             <p className="text-xs font-bold uppercase tracking-wider opacity-80">Project & operations</p>
-            <p className="text-lg font-black">AAPM®</p>
-            <p className={`text-xs mt-1 ${body === 'AAPM' ? 'text-white/75' : 'text-slate-500'}`}>
-              American Academy of Project Management
-            </p>
+            <p className="text-lg font-black">AAPM® · {counts.aapm} certifications</p>
           </button>
           <button
             type="button"
-            onClick={() => {
-              setBody('GAFM');
-              setForm((f) => ({ ...f, certification: '' }));
-            }}
+            onClick={() => setBody('GAFM')}
             className={`flex-1 px-5 py-4 rounded-xl text-left transition-colors ${
-              body === 'GAFM'
-                ? 'bg-brand-navy text-white'
-                : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              body === 'GAFM' ? 'bg-brand-navy text-white' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
             }`}
           >
             <p className="text-xs font-bold uppercase tracking-wider opacity-80">Finance & management</p>
-            <p className="text-lg font-black">GAFM®</p>
-            <p className={`text-xs mt-1 ${body === 'GAFM' ? 'text-white/75' : 'text-slate-500'}`}>
-              Global Academy of Finance & Management
-            </p>
+            <p className="text-lg font-black">GAFM® · {counts.gafm} certifications</p>
           </button>
         </div>
-      </section>
 
-      {/* About selected body */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 space-y-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-          <div className="space-y-4">
-            <h2 className="font-display text-3xl font-black text-brand-navy tracking-tight">
-              {body === 'AAPM' ? 'AAPM® board certifications' : 'GAFM® board certifications'}
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              {body === 'AAPM'
-                ? 'AAPM® is a worldwide professional management body issuing exclusive board designations for candidates who meet standards of education, experience, continuing education, and ethics. SADI delivers AAPM pathways through in-house programmes and digital certification services.'
-                : 'GAFM® is SADI’s affiliated international board of standards for finance, risk, and management credentials — TUV accredited with ISO 9001 / ISO 29990 quality and training standards. Ideal for executives in banking, treasury, risk, and corporate finance.'}
-            </p>
-            <ul className="space-y-2 text-sm text-slate-700">
-              {[
-                'International recognition across 150+ countries',
-                'TUV / ISO aligned certification standards',
-                'Self-paced study with SADI facilitation support',
-                'Verifiable SADI-issued completion pathway + board designation process',
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-brand-sage shrink-0 mt-0.5" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search ${body} certifications…`}
+              className="w-full pl-10 pr-3 py-3 rounded-xl border border-udemy-grayBorder bg-white text-sm focus:border-udemy-purple focus:outline-none"
+            />
           </div>
+          <select
+            value={tier}
+            onChange={(e) => setTier(e.target.value)}
+            className="px-4 py-3 rounded-xl border border-udemy-grayBorder bg-white text-sm font-semibold text-slate-700"
+          >
+            <option value="ALL">All tiers</option>
+            <option value="MASTER">Master</option>
+            <option value="CHARTERED">Chartered</option>
+            <option value="CERTIFIED">Certified</option>
+            <option value="ACCREDITED">Accredited</option>
+            <option value="REGISTERED">Registered</option>
+          </select>
+        </div>
 
-          <div className="space-y-3">
-            <h3 className="text-xs font-extrabold uppercase tracking-widest text-udemy-purple">
-              Popular {body} designations
-            </h3>
-            <ul className="divide-y divide-udemy-grayBorder border border-udemy-grayBorder rounded-2xl overflow-hidden bg-white">
-              {certOptions.map((name) => (
-                <li key={name}>
+        {error && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+            {error}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {list.map((cert) => (
+            <article
+              key={cert.slug}
+              className="bg-white border border-udemy-grayBorder rounded-2xl p-5 flex flex-col gap-4 hover:border-brand-sage/60 transition-colors"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-udemy-purple">
+                    {cert.body} · {cert.tier}
+                  </p>
+                  <h2 className="mt-1 text-base font-black text-brand-navy leading-snug">{cert.title}</h2>
+                  <p className="mt-1 text-[11px] font-mono text-slate-500">{cert.code}</p>
+                </div>
+                <Award className="w-5 h-5 text-brand-sage shrink-0" />
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed flex-1">{cert.summary}</p>
+              <div className="flex items-end justify-between gap-3 pt-2 border-t border-udemy-grayBorder">
+                <div>
+                  <p className="text-lg font-black text-emerald-700">
+                    ZAR {cert.priceZar.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    USD {cert.priceUsd.toLocaleString()} · {cert.cpdPoints} CPD
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href={`/certifications/${cert.slug}`}
+                    className="text-[11px] font-bold text-udemy-purple hover:underline text-right"
+                  >
+                    View details
+                  </Link>
                   <button
                     type="button"
-                    onClick={() => {
-                      setForm((f) => ({ ...f, certification: name }));
-                      document.getElementById('apply')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="w-full text-left px-5 py-3.5 text-sm font-semibold text-slate-800 hover:bg-brand-sage/15 hover:text-brand-navy flex items-center justify-between gap-3 transition-colors"
+                    onClick={() => startCheckout(cert)}
+                    disabled={ensuringSlug === cert.slug}
+                    className="px-3 py-2 rounded-lg bg-brand-navy text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-brand-navyDark disabled:opacity-60"
                   >
-                    <span className="flex items-center gap-2">
-                      <Award className="w-4 h-4 text-brand-navy shrink-0" />
-                      {name}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    {ensuringSlug === cert.slug ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <CreditCard className="w-3.5 h-3.5" />
+                    )}
+                    Enrol & pay
                   </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Pathway steps */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
-        <h2 className="font-display text-2xl sm:text-3xl font-black text-brand-navy tracking-tight mb-8">
-          How certification works with SADI
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {[
-            {
-              icon: BookOpen,
-              title: '1. Choose your body',
-              text: 'Select AAPM® for project & operations pathways, or GAFM® for finance, risk, and management designations.',
-            },
-            {
-              icon: Shield,
-              title: '2. Apply & prepare',
-              text: 'Submit your details and CV. SADI confirms eligibility, issues an invoice, and provides study guidance.',
-            },
-            {
-              icon: Globe2,
-              title: '3. Exam & designation',
-              text: 'Sit the board examination when ready. Successful candidates proceed to membership and certificate issuance.',
-            },
-          ].map((step) => (
-            <div key={step.title} className="space-y-3">
-              <div className="w-11 h-11 rounded-xl bg-brand-navy text-brand-sage flex items-center justify-center">
-                <step.icon className="w-5 h-5" />
+                </div>
               </div>
-              <h3 className="text-lg font-bold text-udemy-black">{step.title}</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">{step.text}</p>
-            </div>
+            </article>
           ))}
         </div>
+
+        {list.length === 0 && (
+          <p className="text-center text-sm text-slate-500 py-12">No certifications match your filters.</p>
+        )}
       </section>
 
-      {/* Apply form */}
-      <section id="apply" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
-        <div className="border border-udemy-grayBorder rounded-2xl bg-white p-6 sm:p-8 space-y-6 shadow-sm">
-          <div>
-            <h2 className="font-display text-2xl font-black text-brand-navy">Request {body} certification</h2>
-            <p className="text-sm text-slate-600 mt-1">
-              A SADI programme advisor will contact you with eligibility, fees, and next steps.
-            </p>
-          </div>
-
-          {submitted ? (
-            <div className="text-center space-y-3 py-8">
-              <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-              <h3 className="text-xl font-bold text-udemy-black">Application interest received</h3>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
-                Thank you. Our certification desk will follow up at your email within one business day.
-              </p>
-              <Link href="/courses" className="inline-flex text-sm font-bold text-udemy-purple hover:underline">
-                Browse related courses
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Full name *</label>
-                  <input
-                    required
-                    value={form.fullName}
-                    onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-udemy-grayBorder focus:border-udemy-purple focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Email *</label>
-                  <input
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-udemy-grayBorder focus:border-udemy-purple focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
-                  <input
-                    required
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-udemy-grayBorder focus:border-udemy-purple focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Organisation</label>
-                  <input
-                    value={form.organisation}
-                    onChange={(e) => setForm({ ...form, organisation: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-udemy-grayBorder focus:border-udemy-purple focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Preferred designation *</label>
-                <select
-                  required
-                  value={form.certification}
-                  onChange={(e) => setForm({ ...form, certification: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-lg border border-udemy-grayBorder focus:border-udemy-purple focus:outline-none bg-white"
-                >
-                  <option value="">Select a {body} certification</option>
-                  {certOptions.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Relevant experience</label>
-                <input
-                  value={form.experience}
-                  onChange={(e) => setForm({ ...form, experience: e.target.value })}
-                  placeholder="e.g. 5 years project controls / risk"
-                  className="w-full px-3 py-2.5 rounded-lg border border-udemy-grayBorder focus:border-udemy-purple focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Additional notes</label>
-                <textarea
-                  rows={3}
-                  value={form.comments}
-                  onChange={(e) => setForm({ ...form, comments: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-lg border border-udemy-grayBorder focus:border-udemy-purple focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full sm:w-auto px-8 py-3 rounded-xl bg-brand-navy text-white font-bold inline-flex items-center justify-center gap-2 hover:bg-brand-navyDark transition-colors"
-              >
-                <Send className="w-4 h-4" />
-                {loading ? 'Submitting…' : `Submit ${body} interest`}
-              </button>
-            </form>
-          )}
-        </div>
-      </section>
+      {checkoutCourse && (
+        <InstantCheckoutModal
+          course={checkoutCourse}
+          isOpen={checkoutOpen}
+          onClose={() => setCheckoutOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -384,12 +238,12 @@ export default function CertificationsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[50vh] flex items-center justify-center text-sm text-slate-500">
-          Loading certifications…
+        <div className="min-h-[50vh] flex items-center justify-center text-sm text-slate-500 gap-2">
+          <Loader2 className="w-4 h-4 animate-spin" /> Loading catalogue…
         </div>
       }
     >
-      <CertificationsContent />
+      <CertificationsCatalogue />
     </Suspense>
   );
 }
