@@ -280,7 +280,14 @@ export default function AdminCoursesPage() {
         : documents.length
           ? ` with ${documents.length} study document(s)`
           : '';
-      setMessage(`Course & materials successfully uploaded${structureNote}!`);
+      const autoBits = [
+        data.auto?.category?.name ? `category: ${data.auto.category.name}` : null,
+        data.auto?.featuredImage ? 'cover image generated' : null,
+        data.auto?.quizGenerated ? 'completion quiz ready' : null,
+      ].filter(Boolean);
+      setMessage(
+        `Course uploaded${structureNote}${autoBits.length ? ` · Auto: ${autoBits.join(' · ')}` : ''}!`
+      );
       setShowModal(false);
       setCode('');
       setTitle('');

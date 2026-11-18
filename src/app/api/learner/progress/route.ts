@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { ensureAutoQuizForCourse, isSelfPacedDelivery } from '@/lib/auto-quiz';
 
 export async function POST(request: Request) {
   try {
@@ -116,6 +117,41 @@ export async function POST(request: Request) {
           isCompleted: percent >= 100,
           completedAt: percent >= 100 ? new Date() : null,
         },
+      });
+
+      // When a self-paced course is finished, ensure an auto-generated quiz is available
+      let quizUnlocked = null as any;
+      if (percent >= 100) {
+        const course = await prisma.course.findUnique({
+          where: { id: courseId },
+          select: { deliveryMethod: true },
+        });
+        if (isSelfPacedDelivery(course?.deliveryMethod)) {
+          try {
+            quizUnlocked = await ensureAutoQuizForCourse(courseId);
+          } catch (e) {
+            console.warn('Auto quiz unlock failed:', e);
+          }
+        }
+
+        return NextResponse.json({
+          success: true,
+          record,
+          progressPercent: isCompleted ? 100 : progressPercent,
+          courseProgressPercent: percent,
+          courseComplete: true,
+          quizUnlocked: quizUnlocked
+            ? { id: quizUnlocked.id, title: quizUnlocked.title, code: quizUnlocked.code }
+            : null,
+        });
+      }
+
+      return NextResponse.json({
+        success: true,
+        record,
+        progressPercent: isCompleted ? 100 : progressPercent,
+        courseProgressPercent: percent,
+        courseComplete: false,
       });
     }
 

@@ -69,6 +69,10 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
     });
     return initial;
   });
+  const [quizPrompt, setQuizPrompt] = useState<{ id: string; title: string } | null>(null);
+  const [examId, setExamId] = useState<string | null>(
+    () => course.examinations?.[0]?.id || null
+  );
 
   const activeLesson = allLessons[currentLessonIndex] || allLessons[0] || {
     id: 'demo-lesson',
@@ -106,7 +110,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
     saveTimerRef.current = setTimeout(async () => {
       lastSavedRef.current[lessonId] = clamped;
       try {
-        await fetch('/api/learner/progress', {
+        const res = await fetch('/api/learner/progress', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -117,6 +121,17 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
             source: opts?.source || 'auto',
           }),
         });
+        const data = await res.json().catch(() => ({}));
+        if (data?.quizUnlocked?.id) {
+          setExamId(data.quizUnlocked.id);
+          setQuizPrompt({ id: data.quizUnlocked.id, title: data.quizUnlocked.title || 'Completion Quiz' });
+        } else if (data?.courseComplete && course.examinations?.[0]?.id) {
+          setExamId(course.examinations[0].id);
+          setQuizPrompt({
+            id: course.examinations[0].id,
+            title: course.examinations[0].title || 'Completion Quiz',
+          });
+        }
       } catch (e) {
         console.warn('Auto progress save failed:', e);
       }
@@ -400,9 +415,9 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
               <span className="hidden sm:inline">{lowBandwidthMode ? 'Audio Mode' : 'HD Video'}</span>
             </button>
 
-            {course.examinations && course.examinations.length > 0 && (
+            {examId && (
               <Link
-                href={`/learner/exams/${course.examinations[0].id}`}
+                href={`/learner/exams/${examId}`}
                 className="udemy-button-primary px-4 py-1.5 rounded text-xs flex items-center space-x-1"
               >
                 <Award className="w-3.5 h-3.5" />
@@ -412,6 +427,24 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
           </div>
         </div>
       </div>
+
+      {quizPrompt && (
+        <div className="mx-4 mt-4 sm:mx-6 p-4 rounded-xl border border-emerald-200 bg-emerald-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Course complete</p>
+            <p className="text-sm font-semibold text-emerald-900">
+              Your auto-generated quiz is ready: {quizPrompt.title}
+            </p>
+          </div>
+          <Link
+            href={`/learner/exams/${quizPrompt.id}`}
+            className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-800"
+          >
+            <Award className="w-3.5 h-3.5" />
+            Take quiz now
+          </Link>
+        </div>
+      )}
 
       {/* Main Grid: Udemy Player & Classroom Sidebar */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-4 overflow-hidden">

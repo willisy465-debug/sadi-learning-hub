@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser, logAuditEvent } from '@/lib/auth';
 import { canManageCourses } from '@/lib/rbac';
+import { ensureDefaultCategories, resolveCourseCategory } from '@/lib/auto-category';
+import {
+  fallbackCourseImage,
+  generateCourseFeaturedImageUrl,
+} from '@/lib/auto-course-image';
+import { ensureAutoQuizForCourse, isSelfPacedDelivery } from '@/lib/auto-quiz';
 
 export async function GET() {
   try {
@@ -52,20 +58,34 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Code, title, and short description are required.' }, { status: 400 });
     }
 
-    let category = await prisma.courseCategory.findFirst();
-    if (!category) {
-      category = await prisma.courseCategory.create({
-        data: {
-          name: 'Executive Capacity Building',
-          slug: 'executive-capacity',
-          description: 'Specialized management training for public & private sector leaders',
-        },
-      });
-    }
+    await ensureDefaultCategories();
 
     const slug = code.toLowerCase().replace(/[^a-z0-9]/g, '-');
     const docList = Array.isArray(documents) ? documents.filter((d: any) => d?.url) : [];
     const parsedModules = Array.isArray(curriculum?.modules) ? curriculum.modules : [];
+
+    const curriculumText = parsedModules
+      .map((m: any) => {
+        const lessons = Array.isArray(m.lessons) ? m.lessons : [];
+        return [m.title, ...lessons.map((l: any) => `${l.title || ''} ${l.summary || ''} ${l.textContent || ''}`)].join(' ');
+      })
+      .join(' ');
+
+    const category = await resolveCourseCategory({
+      title,
+      shortDescription,
+      fullDescription,
+      curriculumText,
+      deliveryMethod,
+    });
+
+    const featuredImage =
+      generateCourseFeaturedImageUrl({
+        title,
+        categoryName: category.name,
+        shortDescription,
+        seed: code,
+      }) || fallbackCourseImage(category.slug);
 
     let modulesCreate: any[];
 
@@ -146,6 +166,8 @@ export async function POST(request: Request) {
       ];
     }
 
+    const method = deliveryMethod || 'ONLINE_SELF_PACED';
+
     const newCourse = await prisma.course.create({
       data: {
         code,
@@ -154,20 +176,34 @@ export async function POST(request: Request) {
         shortDescription,
         fullDescription: fullDescription || shortDescription,
         categoryId: category.id,
-        deliveryMethod: deliveryMethod || 'ONLINE_SELF_PACED',
+        deliveryMethod: method,
         durationDays: parseInt(durationDays) || 5,
         cpdPoints: parseInt(cpdPoints) || 10,
         priceZar: parseFloat(priceZar) || 15000.0,
         priceUsd: parseFloat(priceUsd) || 950.0,
         promotionalVideoUrl: videoUrl || undefined,
+        featuredImage,
         modules: {
           create: modulesCreate,
         },
       },
-      include: { modules: { include: { lessons: true } } },
+      include: {
+        category: true,
+        modules: { include: { lessons: true } },
+        examinations: true,
+      },
     });
 
-    if (deliveryMethod === 'INSTRUCTOR_LED_LIVE' || deliveryMethod === 'VIRTUAL_IN_HOUSE') {
+    let quiz = null;
+    if (isSelfPacedDelivery(method)) {
+      try {
+        quiz = await ensureAutoQuizForCourse(newCourse.id);
+      } catch (quizErr) {
+        console.warn('Auto-quiz generation deferred:', quizErr);
+      }
+    }
+
+    if (method === 'INSTRUCTOR_LED_LIVE' || method === 'VIRTUAL_IN_HOUSE') {
       const cohortCode = `${code}-COHORT-1`;
       const startDate = new Date();
       startDate.setDate(startDate.getDate() + 14);
@@ -180,7 +216,7 @@ export async function POST(request: Request) {
           courseId: newCourse.id,
           code: cohortCode,
           name: `Inaugural Online Session - ${code}`,
-          deliveryMethod,
+          deliveryMethod: method,
           startDate,
           endDate,
           location: 'Online',
@@ -194,12 +230,21 @@ export async function POST(request: Request) {
       user.email,
       'COURSE_CREATE',
       'COURSE',
-      `Admin created course ${code}: "${title}" with ${modulesCreate.length} structured modules`,
+      `Admin created course ${code}: "${title}" · auto category ${category.name} · ${modulesCreate.length} modules${quiz ? ' · auto quiz ready' : ''}`,
       user.userId,
       newCourse.id
     );
 
-    return NextResponse.json({ success: true, course: newCourse });
+    return NextResponse.json({
+      success: true,
+      course: newCourse,
+      auto: {
+        category: { id: category.id, name: category.name, slug: category.slug },
+        featuredImage,
+        quizGenerated: Boolean(quiz),
+        quizId: quiz?.id || null,
+      },
+    });
   } catch (error: any) {
     console.error('Super Admin Course Upload Error:', error);
     return NextResponse.json({ error: error.message || 'Failed to upload course material' }, { status: 500 });
