@@ -101,11 +101,11 @@ export default async function HomePage() {
             </Link>
 
             <Link
-              href="/request-custom"
+              href="/certifications"
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-transparent border-2 border-white/80 hover:bg-white/10 text-white text-base font-semibold flex items-center justify-center space-x-3 transition-colors"
             >
-              <Building2 className="w-5 h-5" />
-              <span>Request Virtual In-House Training</span>
+              <Award className="w-5 h-5 text-brand-sage" />
+              <span>AAPM® & GAFM® Certifications</span>
             </Link>
           </div>
 
@@ -132,7 +132,46 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. PROGRAMME DELIVERY MODELS */}
+      {/* 2. CERTIFICATIONS (AAPM / GAFM) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="text-center space-y-3">
+          <h2 className="text-xs font-extrabold uppercase tracking-widest text-udemy-purple">Board Certifications</h2>
+          <p className="font-display text-3xl font-black text-brand-navy tracking-tight">Choose AAPM® or GAFM®</p>
+          <p className="text-sm text-slate-600 max-w-2xl mx-auto">
+            SADI is affiliated with the American Academy of Project Management® and the Global Academy of Finance & Management® for internationally recognised professional designations.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Link
+            href="/certifications?body=AAPM"
+            className="group block p-8 rounded-3xl bg-brand-navy text-white hover:shadow-brand transition-shadow"
+          >
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-sage">Project & operations</p>
+            <h3 className="mt-2 text-2xl font-black">AAPM® Certifications</h3>
+            <p className="mt-3 text-sm text-white/80 leading-relaxed">
+              Master Project Manager®, CIPM®, project risk, portfolio, planning, and supply chain designations.
+            </p>
+            <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand-sage group-hover:gap-3 transition-all">
+              Explore AAPM pathways <ArrowRight className="w-4 h-4" />
+            </span>
+          </Link>
+          <Link
+            href="/certifications?body=GAFM"
+            className="group block p-8 rounded-3xl border border-udemy-grayBorder bg-white hover:border-brand-sage transition-colors"
+          >
+            <p className="text-xs font-bold uppercase tracking-widest text-udemy-purple">Finance & risk</p>
+            <h3 className="mt-2 text-2xl font-black text-brand-navy">GAFM® Certifications</h3>
+            <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+              Chartered Risk Manager, financial director, compliance, investment, and analytics board credentials.
+            </p>
+            <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand-navy group-hover:gap-3 transition-all">
+              Explore GAFM pathways <ArrowRight className="w-4 h-4" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      {/* 3. PROGRAMME DELIVERY MODELS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center space-y-3">
           <h2 className="text-xs font-extrabold uppercase tracking-widest text-udemy-purple">Flexible Online Delivery Architecture</h2>

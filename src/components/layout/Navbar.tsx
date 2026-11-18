@@ -52,12 +52,29 @@ export const Navbar: React.FC<NavbarProps> = ({ currentUser }) => {
           {/* Desktop Main Navigation */}
           <nav className="hidden md:flex items-center space-x-1">
             <Link
+              href="/"
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                pathname === '/' ? 'text-udemy-purple bg-udemy-gray border border-udemy-grayBorder' : 'text-slate-700 hover:text-udemy-purple hover:bg-udemy-gray'
+              }`}
+            >
+              Home
+            </Link>
+            <Link
               href="/courses"
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                 pathname === '/courses' ? 'text-udemy-purple bg-udemy-gray border border-udemy-grayBorder' : 'text-slate-700 hover:text-udemy-purple hover:bg-udemy-gray'
               }`}
             >
               Course Catalogue
+            </Link>
+            <Link
+              href="/certifications"
+              className={`px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-1.5 transition-colors ${
+                pathname.startsWith('/certifications') ? 'text-udemy-purple bg-udemy-gray border border-udemy-grayBorder' : 'text-slate-700 hover:text-udemy-purple hover:bg-udemy-gray'
+              }`}
+            >
+              <Award className="w-4 h-4 text-brand-sage" />
+              <span>Certifications</span>
             </Link>
             <Link
               href="/request-custom"
@@ -197,11 +214,25 @@ export const Navbar: React.FC<NavbarProps> = ({ currentUser }) => {
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-b border-udemy-grayBorder px-4 pt-2 pb-6 space-y-3 shadow-md">
           <Link
+            href="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2 text-slate-700 hover:text-udemy-purple"
+          >
+            Home
+          </Link>
+          <Link
             href="/courses"
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-slate-700 hover:text-udemy-purple"
           >
             Course Catalogue
+          </Link>
+          <Link
+            href="/certifications"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2 text-slate-700 hover:text-udemy-purple font-medium"
+          >
+            Certifications (AAPM / GAFM)
           </Link>
           <Link
             href="/request-custom"

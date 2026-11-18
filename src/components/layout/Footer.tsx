@@ -41,7 +41,9 @@ export const Footer: React.FC = () => {
               <li><Link href="/courses?delivery=ONLINE_SELF_PACED" className="hover:text-brand-sage transition-colors">Online Self-Paced Courses</Link></li>
               <li><Link href="/courses?delivery=FACE_TO_FACE" className="hover:text-brand-sage transition-colors">Face-to-Face Workshops</Link></li>
               <li><Link href="/request-custom" className="hover:text-brand-sage transition-colors">In-House Corporate Training</Link></li>
-              <li><Link href="/courses?delivery=CERTIFICATION_PROGRAMME" className="hover:text-brand-sage transition-colors">Certification Examinations</Link></li>
+              <li><Link href="/certifications" className="hover:text-brand-sage transition-colors">AAPM® & GAFM® Certifications</Link></li>
+              <li><Link href="/certifications?body=AAPM" className="hover:text-brand-sage transition-colors">AAPM Project Management</Link></li>
+              <li><Link href="/certifications?body=GAFM" className="hover:text-brand-sage transition-colors">GAFM Finance & Risk</Link></li>
             </ul>
           </div>
 
