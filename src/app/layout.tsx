@@ -1,11 +1,12 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { DM_Sans, Fraunces } from 'next/font/google';
+import { Plus_Jakarta_Sans, Fraunces } from 'next/font/google';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { getCurrentUser } from '@/lib/auth';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 
-const dmSans = DM_Sans({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-sans',
   display: 'swap',
@@ -15,14 +16,25 @@ const fraunces = Fraunces({
   subsets: ['latin'],
   variable: '--font-display',
   display: 'swap',
+  weight: ['500', '600', '700'],
 });
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'SADI Learning Hub | Southern Africa Development Institute',
-  description: 'Enterprise Learning Management System for Pan-African executive development, public sector capacity building, online certifications, and institutional training.',
-  keywords: ['SADI', 'LMS', 'Southern Africa Development Institute', 'Executive Training', 'Public Sector Leadership', 'Pan-African Certifications'],
+  title: 'SADI Online | Southern Africa Development Institute',
+  description:
+    'Build your skills. Equip your team. Affordable, practical online training from SADI Online — the eLearning Hub of the Southern Africa Development Institute.',
+  keywords: [
+    'SADI Online',
+    'SADIONLINE',
+    'SADI',
+    'eLearning',
+    'Southern Africa Development Institute',
+    'online training',
+    'course packs',
+    'in-house training',
+  ],
   authors: [{ name: 'Southern Africa Development Institute' }],
 };
 
@@ -39,11 +51,14 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`}>
-      <body className="flex flex-col min-h-screen text-slate-800 antialiased font-sans">
+    <html lang="en" className={`${plusJakarta.variable} ${fraunces.variable}`}>
+      <body
+        className={`${plusJakarta.className} flex flex-col min-h-screen text-slate-700 antialiased font-sans`}
+      >
         <Navbar currentUser={user} />
         <main className="flex-grow">{children}</main>
         <Footer />
+        <SpeedInsights />
       </body>
     </html>
   );

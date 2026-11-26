@@ -19,13 +19,13 @@ export default async function AdminLeadsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       
       <div className="flex items-center space-x-4">
-        <Link href="/admin/dashboard" className="p-2.5 rounded border border-udemy-grayBorder bg-white text-slate-500 hover:text-udemy-black hover:border-udemy-purple/30 shadow-sm transition-colors">
+        <Link href="/admin/dashboard" className="p-2.5 rounded border border-brand-line bg-white text-slate-500 hover:text-brand-ink hover:border-brand-navy/30 shadow-sm transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <div className="flex items-center space-x-2">
-            <h1 className="text-2xl font-black text-udemy-black">Corporate In-House Leads</h1>
-            <span className="px-2.5 py-0.5 rounded bg-udemy-purple/10 text-udemy-purple font-mono text-[10px] border border-udemy-purple/20 font-bold uppercase">
+            <h1 className="text-2xl font-semibold text-brand-ink">Corporate In-House Leads</h1>
+            <span className="px-2.5 py-0.5 rounded bg-brand-navy/10 text-brand-navy font-mono text-[10px] border border-brand-navy/20 font-bold uppercase">
               {leads.length} Active Requests
             </span>
           </div>
@@ -33,10 +33,10 @@ export default async function AdminLeadsPage() {
         </div>
       </div>
 
-      <div className="p-8 rounded-xl border border-udemy-grayBorder bg-white space-y-6 shadow-sm">
-        <div className="overflow-x-auto rounded-lg border border-udemy-grayBorder">
+      <div className="p-8 rounded-xl border border-brand-line bg-white space-y-6 shadow-sm">
+        <div className="overflow-x-auto rounded-lg border border-brand-line">
           <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] border-b border-udemy-grayBorder">
+            <thead className="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] border-b border-brand-line">
               <tr>
                 <th className="p-3">Date Submitted</th>
                 <th className="p-3">Organisation</th>
@@ -45,7 +45,7 @@ export default async function AdminLeadsPage() {
                 <th className="p-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-udemy-grayBorder">
+            <tbody className="divide-y divide-brand-line">
               {leads.length === 0 && (
                 <tr>
                   <td colSpan={5} className="p-6 text-center text-slate-500 text-sm">No corporate leads found.</td>
@@ -57,7 +57,7 @@ export default async function AdminLeadsPage() {
                     {new Date(lead.createdAt).toLocaleDateString()}
                   </td>
                   <td className="p-3">
-                    <div className="font-bold text-udemy-black text-sm">{lead.organisationName}</div>
+                    <div className="font-bold text-brand-ink text-sm">{lead.organisationName}</div>
                     <div className="flex items-center text-slate-500 text-[10px] mt-1">
                       <MapPin className="w-3 h-3 mr-1" />
                       {lead.country}
@@ -66,7 +66,7 @@ export default async function AdminLeadsPage() {
                   <td className="p-3">
                     <div className="font-semibold text-slate-700">{lead.contactPerson}</div>
                     <div className="flex flex-col space-y-1 mt-1 text-[10px]">
-                      <a href={`mailto:${lead.contactEmail}`} className="flex items-center text-udemy-purple hover:underline">
+                      <a href={`mailto:${lead.contactEmail}`} className="flex items-center text-brand-navy hover:underline">
                         <Mail className="w-3 h-3 mr-1" />
                         {lead.contactEmail}
                       </a>
@@ -77,7 +77,7 @@ export default async function AdminLeadsPage() {
                     </div>
                   </td>
                   <td className="p-3 max-w-sm">
-                    <div className="font-bold text-udemy-purple truncate" title={lead.preferredCourse}>
+                    <div className="font-bold text-brand-navy truncate" title={lead.preferredCourse}>
                       {lead.preferredCourse}
                     </div>
                     <div className="flex items-center space-x-3 mt-1 text-[10px] text-slate-600">

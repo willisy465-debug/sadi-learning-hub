@@ -315,7 +315,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
         const [headingLine, ...rest] = part.split('\n');
         return (
           <section key={idx} className="space-y-2">
-            <h3 className="text-sm font-bold text-udemy-black border-b border-udemy-grayBorder pb-1">
+            <h3 className="text-sm font-bold text-brand-ink border-b border-brand-line pb-1">
               {headingLine.replace(/^###\s*/, '')}
             </h3>
             {rest
@@ -378,27 +378,27 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       
       {/* Udemy Classroom Top Bar */}
-      <div className="bg-white px-6 py-3 border-b border-udemy-grayBorder flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div className="bg-white px-6 py-3 border-b border-brand-line flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center space-x-4">
-          <Link href="/learner/dashboard" className="p-2 rounded border border-udemy-grayBorder bg-white text-slate-500 hover:text-udemy-black hover:border-udemy-purple/30 transition-colors">
+          <Link href="/learner/dashboard" className="p-2 rounded border border-brand-line bg-white text-slate-500 hover:text-brand-ink hover:border-brand-navy/30 transition-colors">
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-mono text-udemy-purple uppercase font-bold">{course.code}</span>
+              <span className="text-[10px] font-mono text-brand-navy uppercase font-bold">{course.code}</span>
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[9px] font-bold border border-emerald-500/20">UDEMY PLAYER</span>
             </div>
-            <h1 className="text-sm font-bold text-udemy-black truncate max-w-md">{course.title}</h1>
+            <h1 className="text-sm font-bold text-brand-ink truncate max-w-md">{course.title}</h1>
           </div>
         </div>
 
         {/* Udemy Progress Bar Indicator */}
         <div className="flex items-center space-x-6">
           <div className="hidden md:flex items-center space-x-3 text-xs">
-            <div className="w-32 bg-slate-100 rounded-full h-2 overflow-hidden border border-udemy-grayBorder">
-              <div className="bg-udemy-purple h-full transition-all duration-300" style={{ width: `${progressPercent}%` }} />
+            <div className="w-32 bg-slate-100 rounded-full h-2 overflow-hidden border border-brand-line">
+              <div className="bg-brand-navy h-full transition-all duration-300" style={{ width: `${progressPercent}%` }} />
             </div>
-            <span className="text-udemy-black font-mono font-bold">{progressPercent}%</span>
+            <span className="text-brand-ink font-mono font-bold">{progressPercent}%</span>
             <span className="text-slate-500 font-medium text-[11px]">({completedCount}/{allLessons.length || 1} complete)</span>
           </div>
 
@@ -407,18 +407,18 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
               onClick={() => setLowBandwidthMode(!lowBandwidthMode)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center space-x-2 border transition-colors ${
                 lowBandwidthMode
-                  ? 'bg-udemy-purple/10 text-udemy-purple border-udemy-purple/30'
-                  : 'bg-white text-slate-500 border-udemy-grayBorder hover:border-udemy-purple/30 hover:text-udemy-black'
+                  ? 'bg-brand-navy/10 text-brand-navy border-brand-navy/30'
+                  : 'bg-white text-slate-500 border-brand-line hover:border-brand-navy/30 hover:text-brand-ink'
               }`}
             >
-              {lowBandwidthMode ? <WifiOff className="w-3.5 h-3.5 text-udemy-purple" /> : <Wifi className="w-3.5 h-3.5 text-emerald-600" />}
+              {lowBandwidthMode ? <WifiOff className="w-3.5 h-3.5 text-brand-navy" /> : <Wifi className="w-3.5 h-3.5 text-emerald-600" />}
               <span className="hidden sm:inline">{lowBandwidthMode ? 'Audio Mode' : 'HD Video'}</span>
             </button>
 
             {examId && (
               <Link
                 href={`/learner/exams/${examId}`}
-                className="udemy-button-primary px-4 py-1.5 rounded text-xs flex items-center space-x-1"
+                className="btn-primary px-4 py-1.5 rounded text-xs flex items-center space-x-1"
               >
                 <Award className="w-3.5 h-3.5" />
                 <span>CPD Exam</span>
@@ -454,11 +454,11 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
           
           {/* Media / Document / Reading Viewer */}
           {isReadingLesson(activeLesson) ? (
-            <div className="bg-white rounded-xl border border-udemy-grayBorder shadow-sm overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-udemy-grayBorder px-6 py-4">
+            <div className="bg-white rounded-xl border border-brand-line shadow-sm overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-line px-6 py-4">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-udemy-purple tracking-wider">Read online</span>
-                  <h2 className="text-lg font-bold text-udemy-black">{activeLesson?.title}</h2>
+                  <span className="text-[10px] uppercase font-bold text-brand-navy tracking-wider">Read online</span>
+                  <h2 className="text-lg font-bold text-brand-ink">{activeLesson?.title}</h2>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     Progress auto-tracks as you scroll · {activeItemProgress}% of this item
                   </p>
@@ -474,7 +474,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                             : { ...activeLesson, assetUrl: readingDownloadUrl }
                         )
                       }
-                      className="udemy-button-primary px-4 py-2 rounded text-xs font-bold inline-flex items-center gap-1.5"
+                      className="btn-primary px-4 py-2 rounded text-xs font-bold inline-flex items-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Download document
@@ -484,7 +484,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
               </div>
               <div className="h-1.5 bg-slate-100">
                 <div
-                  className="h-full bg-udemy-purple transition-all duration-300"
+                  className="h-full bg-brand-navy transition-all duration-300"
                   style={{ width: `${activeItemProgress}%` }}
                 />
               </div>
@@ -499,14 +499,14 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                     <p className="text-sm text-slate-500">No reading content for this item yet.</p>
                   )}
                   <div ref={readingEndRef} className="h-4" aria-hidden />
-                  <p className="text-[10px] text-slate-400 text-center pt-4 border-t border-udemy-grayBorder">
+                  <p className="text-[10px] text-slate-400 text-center pt-4 border-t border-brand-line">
                     End of reading · progress saved automatically
                   </p>
                 </div>
               </div>
             </div>
           ) : (
-          <div className="aspect-video bg-black rounded-xl overflow-hidden relative border border-udemy-grayBorder shadow-sm flex flex-col justify-between group">
+          <div className="aspect-video bg-black rounded-xl overflow-hidden relative border border-brand-line shadow-sm flex flex-col justify-between group">
             
             {/* Dynamic Security Watermark */}
             <div className="absolute top-4 right-4 z-20 pointer-events-none text-[10px] font-mono text-slate-400/50 select-none bg-black/50 backdrop-blur-md px-2.5 py-1 rounded border border-slate-800">
@@ -523,7 +523,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                     <button
                       type="button"
                       onClick={() => handleDownloadMaterials(activeLesson)}
-                      className="text-[11px] font-bold text-udemy-purple inline-flex items-center gap-1 hover:underline"
+                      className="text-[11px] font-bold text-brand-navy inline-flex items-center gap-1 hover:underline"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Download PDF
@@ -538,7 +538,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                 </div>
               ) : (
                 <div className="flex-1 p-8 text-center flex flex-col items-center justify-center space-y-4 max-w-md mx-auto">
-                  <FileText className="w-16 h-16 text-udemy-purple" />
+                  <FileText className="w-16 h-16 text-brand-navy" />
                   <h3 className="text-lg font-bold text-white">Word Document Study Material</h3>
                   <p className="text-xs text-slate-400">
                     Download to read offline. Opening the file also updates your progress automatically.
@@ -546,7 +546,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                   <button
                     type="button"
                     onClick={() => handleDownloadMaterials(activeLesson)}
-                    className="udemy-button-primary px-5 py-2.5 rounded text-xs font-bold inline-flex items-center space-x-2"
+                    className="btn-primary px-5 py-2.5 rounded text-xs font-bold inline-flex items-center space-x-2"
                   >
                     <Download className="w-4 h-4" />
                     <span>Download Document</span>
@@ -555,7 +555,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
               )
             ) : lowBandwidthMode ? (
               <div className="flex-1 p-8 text-center flex flex-col items-center justify-center space-y-4 max-w-md mx-auto">
-                <Volume2 className="w-16 h-16 text-udemy-purple animate-pulse" />
+                <Volume2 className="w-16 h-16 text-brand-navy animate-pulse" />
                 <h3 className="text-lg font-bold text-white">Audio Stream Fallback Active</h3>
                 <p className="text-xs text-slate-400">
                   Consuming minimal internet data. Listen to the executive lecture audio stream while reviewing lesson notes below.
@@ -584,7 +584,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
               {isDocumentLesson(activeLesson) && activeLesson?.assetUrl ? (
                 <>
                   <div className="flex items-center space-x-2 text-[11px]">
-                    <FileText className="w-3.5 h-3.5 text-udemy-purple" />
+                    <FileText className="w-3.5 h-3.5 text-brand-navy" />
                     <span>{isPdfLesson(activeLesson) ? 'PDF Study Material' : 'Word Document'}</span>
                   </div>
                   <button
@@ -606,8 +606,8 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                         onClick={() => handleSpeedChange(s)}
                         className={`px-2 py-0.5 rounded font-mono text-[11px] transition-colors ${
                           playbackSpeed === s
-                            ? 'bg-udemy-purple text-slate-950 font-bold'
-                            : 'bg-udemy-black text-slate-400 hover:text-white'
+                            ? 'bg-brand-navy text-slate-950 font-bold'
+                            : 'bg-brand-ink text-slate-400 hover:text-white'
                         }`}
                       >
                         {s}x
@@ -615,7 +615,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                     ))}
                   </div>
                   <div className="flex items-center space-x-2 text-[11px] text-slate-400">
-                    <Video className="w-3.5 h-3.5 text-udemy-purple" />
+                    <Video className="w-3.5 h-3.5 text-brand-navy" />
                     <span>HD 1080p Stream</span>
                   </div>
                 </>
@@ -625,21 +625,21 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
           )}
 
           {/* Lesson Header & Auto Progress */}
-          <div className="bg-white p-6 rounded-xl border border-udemy-grayBorder flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+          <div className="bg-white p-6 rounded-xl border border-brand-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
             <div className="space-y-1">
-              <span className="text-[10px] uppercase font-bold text-udemy-purple tracking-wider">
+              <span className="text-[10px] uppercase font-bold text-brand-navy tracking-wider">
                 {isReadingLesson(activeLesson)
                   ? 'Reading Item'
                   : isDocumentLesson(activeLesson) && activeLesson?.assetUrl
                     ? 'Study Document'
                     : 'Active Video Lecture'}
               </span>
-              <h2 className="text-xl font-bold text-udemy-black">{activeLesson?.title}</h2>
+              <h2 className="text-xl font-bold text-brand-ink">{activeLesson?.title}</h2>
               <p className="text-xs text-slate-500 font-medium">
                 {activeLesson?.summary || 'Progress is tracked automatically as you learn.'}
               </p>
               <div className="pt-2 flex items-center gap-3">
-                <div className="w-40 bg-slate-100 rounded-full h-1.5 overflow-hidden border border-udemy-grayBorder">
+                <div className="w-40 bg-slate-100 rounded-full h-1.5 overflow-hidden border border-brand-line">
                   <div className="bg-emerald-500 h-full transition-all" style={{ width: `${activeItemProgress}%` }} />
                 </div>
                 <span className="text-[11px] font-mono font-bold text-slate-600">{activeItemProgress}%</span>
@@ -658,9 +658,9 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                         : { ...activeLesson, assetUrl: readingDownloadUrl }
                     )
                   }
-                  className="px-5 py-3 rounded text-xs font-bold flex items-center space-x-2 border border-udemy-grayBorder bg-white text-udemy-black hover:bg-slate-50"
+                  className="px-5 py-3 rounded text-xs font-bold flex items-center space-x-2 border border-brand-line bg-white text-brand-ink hover:bg-slate-50"
                 >
-                  <Download className="w-4 h-4 text-udemy-purple" />
+                  <Download className="w-4 h-4 text-brand-navy" />
                   <span>Download</span>
                 </button>
               )}
@@ -669,7 +669,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                 className={`px-5 py-3 rounded text-xs font-bold flex items-center space-x-2 transition-all ${
                   completedLessons[activeLesson?.id]
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'udemy-button-primary shadow-sm'
+                    : 'btn-primary shadow-sm'
                 }`}
               >
                 <CheckCircle className="w-4 h-4" />
@@ -681,16 +681,16 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
           </div>
 
           {/* Udemy Multi-Tab Navigation */}
-          <div className="bg-white rounded-xl border border-udemy-grayBorder overflow-hidden shadow-sm">
+          <div className="bg-white rounded-xl border border-brand-line overflow-hidden shadow-sm">
             
             {/* Tab Navigation Headers */}
-            <div className="flex items-center border-b border-udemy-grayBorder bg-slate-50 overflow-x-auto">
+            <div className="flex items-center border-b border-brand-line bg-slate-50 overflow-x-auto">
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`px-6 py-4 text-xs font-bold flex items-center space-x-2 border-b-2 whitespace-nowrap transition-all ${
                   activeTab === 'overview'
-                    ? 'border-udemy-purple text-udemy-purple bg-white'
-                    : 'border-transparent text-slate-500 hover:text-udemy-black hover:bg-slate-100'
+                    ? 'border-brand-navy text-brand-navy bg-white'
+                    : 'border-transparent text-slate-500 hover:text-brand-ink hover:bg-slate-100'
                 }`}
               >
                 <FileText className="w-4 h-4" />
@@ -701,8 +701,8 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                 onClick={() => setActiveTab('qa')}
                 className={`px-6 py-4 text-xs font-bold flex items-center space-x-2 border-b-2 whitespace-nowrap transition-all ${
                   activeTab === 'qa'
-                    ? 'border-udemy-purple text-udemy-purple bg-white'
-                    : 'border-transparent text-slate-500 hover:text-udemy-black hover:bg-slate-100'
+                    ? 'border-brand-navy text-brand-navy bg-white'
+                    : 'border-transparent text-slate-500 hover:text-brand-ink hover:bg-slate-100'
                 }`}
               >
                 <MessageSquare className="w-4 h-4" />
@@ -713,8 +713,8 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                 onClick={() => setActiveTab('notes')}
                 className={`px-6 py-4 text-xs font-bold flex items-center space-x-2 border-b-2 whitespace-nowrap transition-all ${
                   activeTab === 'notes'
-                    ? 'border-udemy-purple text-udemy-purple bg-white'
-                    : 'border-transparent text-slate-500 hover:text-udemy-black hover:bg-slate-100'
+                    ? 'border-brand-navy text-brand-navy bg-white'
+                    : 'border-transparent text-slate-500 hover:text-brand-ink hover:bg-slate-100'
                 }`}
               >
                 <Edit3 className="w-4 h-4" />
@@ -725,8 +725,8 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                 onClick={() => setActiveTab('resources')}
                 className={`px-6 py-4 text-xs font-bold flex items-center space-x-2 border-b-2 whitespace-nowrap transition-all ${
                   activeTab === 'resources'
-                    ? 'border-udemy-purple text-udemy-purple bg-white'
-                    : 'border-transparent text-slate-500 hover:text-udemy-black hover:bg-slate-100'
+                    ? 'border-brand-navy text-brand-navy bg-white'
+                    : 'border-transparent text-slate-500 hover:text-brand-ink hover:bg-slate-100'
                 }`}
               >
                 <Download className="w-4 h-4" />
@@ -740,7 +740,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
               {/* Overview Tab */}
               {activeTab === 'overview' && (
                 <div className="space-y-4 text-sm text-slate-700 leading-relaxed">
-                  <h4 className="font-bold text-udemy-black text-base">About this lesson</h4>
+                  <h4 className="font-bold text-brand-ink text-base">About this lesson</h4>
                   {isReadingLesson(activeLesson) && activeLesson?.textContent ? (
                     <div className="space-y-3">{renderReadingBody(activeLesson.textContent)}</div>
                   ) : (
@@ -749,14 +749,20 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                   </p>
                   )}
                   
-                  <div className="pt-4 border-t border-udemy-grayBorder grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div className="p-4 rounded-xl bg-slate-50 border border-udemy-grayBorder">
-                      <span className="font-bold text-udemy-purple uppercase tracking-wider block mb-1">Instructor</span>
-                      <p className="text-udemy-black font-semibold">SADI Executive Panel & Pan-African Experts</p>
+                  <div className="pt-4 border-t border-brand-line grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div className="p-4 rounded-xl bg-slate-50 border border-brand-line">
+                      <span className="font-bold text-brand-navy uppercase tracking-wider block mb-1">Instructor</span>
+                      <p className="text-brand-ink font-semibold">SADI Executive Panel & Pan-African Experts</p>
                     </div>
-                    <div className="p-4 rounded-xl bg-slate-50 border border-udemy-grayBorder">
-                      <span className="font-bold text-emerald-700 uppercase tracking-wider block mb-1">CPD Credits</span>
-                      <p className="text-udemy-black font-semibold">{course.cpdPoints || 20} Accredited CPD Points</p>
+                    <div className="p-4 rounded-xl bg-slate-50 border border-brand-line">
+                      <span className="font-bold text-emerald-700 uppercase tracking-wider block mb-1">
+                        {course.cpdPoints > 0 ? 'CPD Credits' : 'Credential'}
+                      </span>
+                      <p className="text-brand-ink font-semibold">
+                        {course.cpdPoints > 0
+                          ? `${course.cpdPoints} Accredited CPD Points`
+                          : 'SADI Verified Digital Certificate'}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -770,23 +776,23 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                       value={newQuestion}
                       onChange={(e) => setNewQuestion(e.target.value)}
                       placeholder="Ask a question about this lesson or regulatory concept..."
-                      className="w-full p-4 rounded-xl bg-white border border-udemy-grayBorder text-udemy-black text-xs focus:border-udemy-purple focus:outline-none focus:ring-1 focus:ring-udemy-purple/20"
+                      className="w-full p-4 rounded-xl bg-white border border-brand-line text-brand-ink text-xs focus:border-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy/20"
                       rows={3}
                     />
                     <button
                       type="submit"
-                      className="udemy-button-primary px-5 py-2.5 rounded font-bold text-xs flex items-center space-x-2"
+                      className="btn-primary px-5 py-2.5 rounded font-bold text-xs flex items-center space-x-2"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Post Question</span>
                     </button>
                   </form>
 
-                  <div className="space-y-3 border-t border-udemy-grayBorder pt-4">
+                  <div className="space-y-3 border-t border-brand-line pt-4">
                     {qaList.map((qa) => (
-                      <div key={qa.id} className="p-4 rounded-xl bg-slate-50 border border-udemy-grayBorder space-y-1.5">
+                      <div key={qa.id} className="p-4 rounded-xl bg-slate-50 border border-brand-line space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-udemy-purple">{qa.user}</span>
+                          <span className="font-bold text-brand-navy">{qa.user}</span>
                           <span className="text-[10px] text-slate-500 font-mono">{qa.date}</span>
                         </div>
                         <p className="text-xs text-slate-700">{qa.text}</p>
@@ -804,23 +810,23 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                       value={newNote}
                       onChange={(e) => setNewNote(e.target.value)}
                       placeholder="Type a personal study note... (will tag current video time)"
-                      className="w-full p-4 rounded-xl bg-white border border-udemy-grayBorder text-udemy-black text-xs focus:border-udemy-purple focus:outline-none focus:ring-1 focus:ring-udemy-purple/20"
+                      className="w-full p-4 rounded-xl bg-white border border-brand-line text-brand-ink text-xs focus:border-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy/20"
                       rows={3}
                     />
                     <button
                       type="submit"
-                      className="udemy-button-primary px-5 py-2.5 rounded font-bold text-xs flex items-center space-x-2"
+                      className="btn-primary px-5 py-2.5 rounded font-bold text-xs flex items-center space-x-2"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Save Study Note</span>
                     </button>
                   </form>
 
-                  <div className="space-y-3 border-t border-udemy-grayBorder pt-4">
+                  <div className="space-y-3 border-t border-brand-line pt-4">
                     {notesList.map((n) => (
-                      <div key={n.id} className="p-4 rounded-xl bg-slate-50 border border-udemy-grayBorder flex items-start justify-between text-xs">
+                      <div key={n.id} className="p-4 rounded-xl bg-slate-50 border border-brand-line flex items-start justify-between text-xs">
                         <div className="space-y-1">
-                          <span className="px-2 py-0.5 rounded bg-udemy-purple/10 text-udemy-purple font-mono text-[10px] font-bold border border-udemy-purple/20">
+                          <span className="px-2 py-0.5 rounded bg-brand-navy/10 text-brand-navy font-mono text-[10px] font-bold border border-brand-navy/20">
                             Timestamp {n.timestamp}
                           </span>
                           <p className="text-slate-700 pt-1 font-medium">{n.text}</p>
@@ -834,13 +840,13 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
               {/* Downloads Tab */}
               {activeTab === 'resources' && (
                 <div className="space-y-4">
-                  <h4 className="font-bold text-udemy-black text-sm">Course Study Materials</h4>
+                  <h4 className="font-bold text-brand-ink text-sm">Course Study Materials</h4>
                   <p className="text-xs text-slate-500">
                     Read online in the syllabus, or download here. Downloading also counts toward progress.
                   </p>
 
                   {downloadableMaterials.length === 0 ? (
-                    <div className="p-5 rounded-xl bg-slate-50 border border-udemy-grayBorder text-xs text-slate-500">
+                    <div className="p-5 rounded-xl bg-slate-50 border border-brand-line text-xs text-slate-500">
                       No uploaded documents yet for this course.
                     </div>
                   ) : (
@@ -848,10 +854,10 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                       {downloadableMaterials.map((lesson: any) => (
                         <div
                           key={lesson.id}
-                          className="p-5 rounded-xl bg-slate-50 border border-udemy-grayBorder flex items-center justify-between gap-3"
+                          className="p-5 rounded-xl bg-slate-50 border border-brand-line flex items-center justify-between gap-3"
                         >
                           <div className="space-y-1 min-w-0">
-                            <p className="font-bold text-udemy-black truncate">{lesson.title}</p>
+                            <p className="font-bold text-brand-ink truncate">{lesson.title}</p>
                             <p className="text-[10px] text-slate-500 font-medium">
                               {isPdfLesson(lesson) ? 'PDF document' : 'Word document'} · Self-paced material
                             </p>
@@ -859,7 +865,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                           <button
                             type="button"
                             onClick={() => handleDownloadMaterials(lesson)}
-                            className="p-2.5 rounded-lg bg-udemy-purple/10 text-udemy-purple border border-udemy-purple/30 hover:bg-udemy-purple/20 transition-colors shrink-0"
+                            className="p-2.5 rounded-lg bg-brand-navy/10 text-brand-navy border border-brand-navy/30 hover:bg-brand-navy/20 transition-colors shrink-0"
                             aria-label={`Download ${lesson.title}`}
                           >
                             <Download className="w-4 h-4" />
@@ -878,9 +884,9 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
         </div>
 
         {/* Sidebar: Course Module Syllabus Navigation */}
-        <div className="lg:col-span-1 border-l border-udemy-grayBorder bg-white p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-60px)]">
-          <div className="space-y-1 pb-2 border-b border-udemy-grayBorder">
-            <h3 className="text-xs font-bold text-udemy-black uppercase tracking-wider">Course Syllabus</h3>
+        <div className="lg:col-span-1 border-l border-brand-line bg-white p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-60px)]">
+          <div className="space-y-1 pb-2 border-b border-brand-line">
+            <h3 className="text-xs font-bold text-brand-ink uppercase tracking-wider">Course Syllabus</h3>
             <p className="text-[11px] text-slate-500 font-medium">{allLessons.length || 1} Total Lessons</p>
           </div>
 
@@ -902,8 +908,8 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                         onClick={() => setCurrentLessonIndex(lIndex >= 0 ? lIndex : 0)}
                         className={`w-full text-left p-3 rounded text-xs transition-colors flex items-center justify-between border ${
                           isActive
-                            ? 'bg-udemy-purple/5 text-udemy-purple border-udemy-purple/20 font-bold'
-                            : 'bg-white border-transparent text-slate-600 hover:bg-slate-50 hover:border-udemy-grayBorder hover:text-udemy-black font-medium'
+                            ? 'bg-brand-navy/5 text-brand-navy border-brand-navy/20 font-bold'
+                            : 'bg-white border-transparent text-slate-600 hover:bg-slate-50 hover:border-brand-line hover:text-brand-ink font-medium'
                         }`}
                       >
                         <div className="flex items-center space-x-2 truncate">
@@ -914,7 +920,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
                           ) : isDocumentLesson(lesson) && lesson.assetUrl ? (
                             <FileText className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                           ) : (
-                            <Video className="w-3.5 h-3.5 text-udemy-purple shrink-0" />
+                            <Video className="w-3.5 h-3.5 text-brand-navy shrink-0" />
                           )}
                           <span className="truncate">{lesson.title}</span>
                         </div>

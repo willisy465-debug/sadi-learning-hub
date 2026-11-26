@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, setAuthCookie, logAuditEvent } from '@/lib/auth';
+import { generateDelegatePassword, sendDelegateWelcomeEmail } from '@/lib/mail';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
     const {
       email,
-      password,
+      password: requestedPassword,
       firstName,
       lastName,
       country,
+      mobileNumber,
       sponsorType,
       organisationName,
       taxNumber,
@@ -18,8 +22,11 @@ export async function POST(request: Request) {
       managerEmail,
     } = await request.json();
 
-    if (!email || !password || !firstName || !lastName) {
-      return NextResponse.json({ error: 'First name, last name, email and password are required' }, { status: 400 });
+    if (!email || !firstName || !lastName) {
+      return NextResponse.json(
+        { error: 'First name, last name and email are required' },
+        { status: 400 }
+      );
     }
 
     const cleanEmail = email.trim().toLowerCase();
@@ -36,9 +43,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'An account with this email already exists' }, { status: 400 });
     }
 
-    const passwordHash = await hashPassword(password);
+    // Generate a password for the delegate and email it (requested password optional override)
+    const plainPassword =
+      typeof requestedPassword === 'string' && requestedPassword.trim().length >= 8
+        ? requestedPassword.trim()
+        : generateDelegatePassword();
+    const passwordHash = await hashPassword(plainPassword);
 
-    // Get or create LEARNER role
     let learnerRole = await prisma.role.findUnique({ where: { code: 'LEARNER' } });
     if (!learnerRole) {
       learnerRole = await prisma.role.create({
@@ -50,10 +61,10 @@ export async function POST(request: Request) {
       });
     }
 
-    // Handle Organisation entity linkage if sponsored
     let orgId: string | undefined;
     if (sponsorType === 'ORGANISATION' && organisationName) {
-      const orgCode = 'ORG-' + organisationName.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'ORG-SADI';
+      const orgCode =
+        'ORG-' + organisationName.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'ORG-SADI';
       try {
         const org = await prisma.organisation.upsert({
           where: { code: orgCode },
@@ -76,9 +87,10 @@ export async function POST(request: Request) {
       data: {
         email: cleanEmail,
         passwordHash,
-        firstName,
-        lastName,
+        firstName: String(firstName).trim(),
+        lastName: String(lastName).trim(),
         country: country || 'South Africa',
+        mobileNumber: mobileNumber ? String(mobileNumber).trim() : undefined,
         jobTitle: jobTitle || undefined,
         department: department || undefined,
         userRoles: {
@@ -92,6 +104,13 @@ export async function POST(request: Request) {
             }
           : {}),
       },
+    });
+
+    const mailResult = await sendDelegateWelcomeEmail({
+      email: cleanEmail,
+      firstName: newUser.firstName,
+      lastName: newUser.lastName,
+      password: plainPassword,
     });
 
     const payload = {
@@ -108,7 +127,9 @@ export async function POST(request: Request) {
       cleanEmail,
       'USER_REGISTER',
       'USER',
-      `Registered ${sponsorType === 'ORGANISATION' ? `ORGANISATION-SPONSORED (${organisationName})` : 'SELF-SPONSORED'} delegate for ${firstName} ${lastName}`,
+      `Registered ${
+        sponsorType === 'ORGANISATION' ? `ORGANISATION-SPONSORED (${organisationName})` : 'SELF-SPONSORED'
+      } delegate ${firstName} ${lastName}; welcome email ${mailResult.success ? 'sent' : 'pending/failed'}`,
       newUser.id
     );
 
@@ -116,6 +137,11 @@ export async function POST(request: Request) {
       success: true,
       roles: ['LEARNER'],
       user: payload,
+      emailSent: mailResult.success,
+      emailProvider: mailResult.provider,
+      message: mailResult.success
+        ? 'Account created. Your login password has been sent to your email.'
+        : 'Account created and saved. We could not deliver the welcome email yet — contact SADI support if you need your password resent.',
     });
   } catch (error: any) {
     console.error('Registration error:', error);

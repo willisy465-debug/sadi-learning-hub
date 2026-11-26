@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { getCertificationBySlug, type CatalogCertification } from '@/lib/certifications-catalog';
+import { isBrokenOrMissingCover, persistCourseCoverImage } from '@/lib/auto-course-image';
 
 async function getOrCreateCategory(body: string) {
   const slug = body === 'AAPM' ? 'aapm-certifications' : 'gafm-certifications';
@@ -37,16 +38,33 @@ export async function ensureCertificationCourse(slugOrCode: string) {
   });
 
   if (existing) {
+    // Never overwrite admin-managed prices — only keep programme published
+    // and repair missing/broken auto covers
+    const data: Record<string, unknown> = {
+      isPublished: true,
+      deliveryMethod: 'CERTIFICATION_PROGRAMME',
+    };
+    if (isBrokenOrMissingCover(existing.featuredImage)) {
+      data.featuredImage = await persistCourseCoverImage({
+        title: existing.title || catalog.title,
+        code: existing.code || catalog.code,
+        categoryName: catalog.body === 'AAPM' ? 'AAPM® Certifications' : 'GAFM® Certifications',
+        categorySlug: catalog.body === 'AAPM' ? 'aapm-certifications' : 'gafm-certifications',
+        shortDescription: catalog.summary,
+        seed: existing.code || catalog.code,
+      });
+    }
     await prisma.course.update({
       where: { id: existing.id },
-      data: {
-        priceZar: catalog.priceZar,
-        priceUsd: catalog.priceUsd,
-        isPublished: true,
-        deliveryMethod: 'CERTIFICATION_PROGRAMME',
+      data,
+    });
+    return prisma.course.findUnique({
+      where: { id: existing.id },
+      include: {
+        modules: { include: { lessons: true } },
+        examinations: true,
       },
     });
-    return existing;
   }
 
   return createCertificationCourse(catalog);
@@ -54,6 +72,14 @@ export async function ensureCertificationCourse(slugOrCode: string) {
 
 async function createCertificationCourse(catalog: CatalogCertification) {
   const category = await getOrCreateCategory(catalog.body);
+  const featuredImage = await persistCourseCoverImage({
+    title: catalog.title,
+    code: catalog.code,
+    categoryName: category.name,
+    categorySlug: category.slug,
+    shortDescription: catalog.summary,
+    seed: catalog.code,
+  });
 
   const course = await prisma.course.create({
     data: {
@@ -71,12 +97,19 @@ async function createCertificationCourse(catalog: CatalogCertification) {
       deliveryMethod: 'CERTIFICATION_PROGRAMME',
       durationDays: catalog.durationDays,
       cpdPoints: catalog.cpdPoints,
-      priceZar: catalog.priceZar,
-      priceUsd: catalog.priceUsd,
+      priceZar: 0,
+      priceUsd: 0,
+      featuredImage,
       isPublished: true,
       accreditationInfo: `${catalog.body} Board of Standards · SADI affiliated pathway`,
       prerequisites: 'Relevant professional experience recommended. Diploma/degree preferred for chartered and master tiers.',
-      learningObjectives: `Prepare for and pursue the ${catalog.title} designation with SADI facilitation support.`,
+      learningObjectives: [
+        `• Prepare for the ${catalog.title} designation with structured SADI facilitation support.`,
+        `• Master the core competency areas aligned to the ${catalog.body} board pathway.`,
+        `• Apply professional standards covered in ${catalog.summary}`,
+        `• Complete orientation, study materials, and the certification assessment.`,
+        `• Earn ${catalog.cpdPoints} CPD points and a SADI-verified digital certificate.`,
+      ].join('\n'),
       modules: {
         create: [
           {

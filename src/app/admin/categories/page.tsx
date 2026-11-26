@@ -129,11 +129,11 @@ export default function AdminCategoriesPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="flex items-center space-x-4">
-        <Link href="/admin/dashboard" className="p-2.5 rounded border border-udemy-grayBorder bg-white text-slate-500 hover:text-udemy-black hover:border-udemy-purple/30 shadow-sm transition-colors">
+        <Link href="/admin/dashboard" className="p-2.5 rounded border border-brand-line bg-white text-slate-500 hover:text-brand-ink hover:border-brand-navy/30 shadow-sm transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="text-2xl font-black text-udemy-black">Course Categories</h1>
+          <h1 className="text-2xl font-semibold text-brand-ink">Course Categories</h1>
           <p className="text-xs text-slate-500 font-medium">Manage course categories, pictorials, and PDF brochures.</p>
         </div>
       </div>
@@ -142,8 +142,8 @@ export default function AdminCategoriesPage() {
         
         {/* Left Column: List of Categories */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="p-6 rounded-xl border border-udemy-grayBorder bg-white shadow-sm space-y-4">
-            <h2 className="text-lg font-bold text-udemy-black border-b border-udemy-grayBorder pb-3">Existing Categories</h2>
+          <div className="p-6 rounded-xl border border-brand-line bg-white shadow-sm space-y-4">
+            <h2 className="text-lg font-bold text-brand-ink border-b border-brand-line pb-3">Existing Categories</h2>
             
             {loading ? (
               <div className="flex items-center justify-center p-8 text-slate-400">
@@ -155,7 +155,7 @@ export default function AdminCategoriesPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {categories.map((cat) => (
-                  <div key={cat.id} className="p-4 border border-udemy-grayBorder rounded-lg flex flex-col justify-between hover:shadow-md transition-shadow bg-slate-50/50">
+                  <div key={cat.id} className="p-4 border border-brand-line rounded-lg flex flex-col justify-between hover:shadow-md transition-shadow bg-slate-50/50">
                     <div>
                       <div className="flex items-center space-x-3 mb-2">
                         {cat.imageUrl ? (
@@ -168,7 +168,7 @@ export default function AdminCategoriesPage() {
                           </div>
                         )}
                         <div>
-                          <h3 className="font-bold text-udemy-black text-sm">{cat.name}</h3>
+                          <h3 className="font-bold text-brand-ink text-sm">{cat.name}</h3>
                           <p className="text-[10px] text-slate-500 font-mono">/{cat.slug}</p>
                         </div>
                       </div>
@@ -176,8 +176,8 @@ export default function AdminCategoriesPage() {
                     </div>
                     
                     {cat.pdfUrl && (
-                      <div className="mt-4 pt-3 border-t border-udemy-grayBorder">
-                        <a href={cat.pdfUrl} target="_blank" rel="noreferrer" className="flex items-center text-xs text-udemy-purple font-medium hover:underline">
+                      <div className="mt-4 pt-3 border-t border-brand-line">
+                        <a href={cat.pdfUrl} target="_blank" rel="noreferrer" className="flex items-center text-xs text-brand-navy font-medium hover:underline">
                           <FileText className="w-3.5 h-3.5 mr-1.5" />
                           View Brochure PDF
                         </a>
@@ -192,50 +192,50 @@ export default function AdminCategoriesPage() {
 
         {/* Right Column: Add New Category Form */}
         <div className="space-y-6">
-          <form onSubmit={handleCreateCategory} className="p-6 rounded-xl border border-udemy-grayBorder bg-white shadow-sm space-y-5">
-            <h2 className="text-lg font-bold text-udemy-black border-b border-udemy-grayBorder pb-3">Add New Category</h2>
+          <form onSubmit={handleCreateCategory} className="p-6 rounded-xl border border-brand-line bg-white shadow-sm space-y-5">
+            <h2 className="text-lg font-bold text-brand-ink border-b border-brand-line pb-3">Add New Category</h2>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-udemy-black mb-1">Category Name <span className="text-red-500">*</span></label>
+                <label className="block text-xs font-bold text-brand-ink mb-1">Category Name <span className="text-red-500">*</span></label>
                 <input 
                   type="text" 
                   required
                   value={name}
                   onChange={handleNameChange}
-                  className="w-full border border-udemy-grayBorder p-2.5 rounded text-sm text-udemy-black focus:outline-none focus:border-udemy-purple"
+                  className="w-full border border-brand-line p-2.5 rounded text-sm text-brand-ink focus:outline-none focus:border-brand-navy"
                   placeholder="e.g., Artificial Intelligence"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-udemy-black mb-1">URL Slug <span className="text-red-500">*</span></label>
+                <label className="block text-xs font-bold text-brand-ink mb-1">URL Slug <span className="text-red-500">*</span></label>
                 <input 
                   type="text" 
                   required
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
-                  className="w-full border border-udemy-grayBorder p-2.5 rounded text-sm text-udemy-black font-mono focus:outline-none focus:border-udemy-purple bg-slate-50"
+                  className="w-full border border-brand-line p-2.5 rounded text-sm text-brand-ink font-mono focus:outline-none focus:border-brand-navy bg-slate-50"
                   placeholder="artificial-intelligence"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-udemy-black mb-1">Description</label>
+                <label className="block text-xs font-bold text-brand-ink mb-1">Description</label>
                 <textarea 
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
-                  className="w-full border border-udemy-grayBorder p-2.5 rounded text-sm text-udemy-black focus:outline-none focus:border-udemy-purple resize-none"
+                  className="w-full border border-brand-line p-2.5 rounded text-sm text-brand-ink focus:outline-none focus:border-brand-navy resize-none"
                   placeholder="Brief description of this category..."
                 />
               </div>
 
               {/* Image Upload */}
-              <div className="space-y-2 pt-2 border-t border-udemy-grayBorder">
+              <div className="space-y-2 pt-2 border-t border-brand-line">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-udemy-black">Pictorial Image</label>
-                  <button type="button" className="flex items-center text-[10px] text-udemy-purple font-bold bg-udemy-purple/10 px-2 py-1 rounded hover:bg-udemy-purple/20 transition-colors">
+                  <label className="block text-xs font-bold text-brand-ink">Pictorial Image</label>
+                  <button type="button" className="flex items-center text-[10px] text-brand-navy font-bold bg-brand-navy/10 px-2 py-1 rounded hover:bg-brand-navy/20 transition-colors">
                     <Sparkles className="w-3 h-3 mr-1" />
                     AI Generate
                   </button>
@@ -255,7 +255,7 @@ export default function AdminCategoriesPage() {
                   />
                   <label 
                     htmlFor="image-upload"
-                    className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-udemy-grayBorder rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
+                    className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-brand-line rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
                   >
                     {uploadingImage ? (
                       <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
@@ -282,8 +282,8 @@ export default function AdminCategoriesPage() {
               </div>
 
               {/* PDF Upload */}
-              <div className="space-y-2 pt-2 border-t border-udemy-grayBorder">
-                <label className="block text-xs font-bold text-udemy-black">Brochure / Documentation (PDF)</label>
+              <div className="space-y-2 pt-2 border-t border-brand-line">
+                <label className="block text-xs font-bold text-brand-ink">Brochure / Documentation (PDF)</label>
                 <div className="relative">
                   <input 
                     type="file" 
@@ -298,13 +298,13 @@ export default function AdminCategoriesPage() {
                   />
                   <label 
                     htmlFor="pdf-upload"
-                    className="flex flex-col items-center justify-center w-full h-20 border-2 border-dashed border-udemy-grayBorder rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
+                    className="flex flex-col items-center justify-center w-full h-20 border-2 border-dashed border-brand-line rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
                   >
                     {uploadingPdf ? (
                       <Loader2 className="w-5 h-5 text-slate-400 animate-spin" />
                     ) : pdfUrl ? (
                       <div className="flex flex-col items-center">
-                        <FileText className="w-5 h-5 text-udemy-purple mb-1" />
+                        <FileText className="w-5 h-5 text-brand-navy mb-1" />
                         <span className="text-[10px] text-green-600 font-bold">PDF Uploaded ✓</span>
                       </div>
                     ) : (
@@ -322,7 +322,7 @@ export default function AdminCategoriesPage() {
             <button
               type="submit"
               disabled={isSubmitting || !name || !slug || uploadingImage || uploadingPdf}
-              className="w-full flex items-center justify-center p-3 rounded font-bold text-sm text-white bg-udemy-black hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center p-3 rounded font-bold text-sm text-white bg-brand-ink hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

@@ -142,14 +142,15 @@ model Course {
   shortDescription    String
   fullDescription     String
   categoryId          String
-  deliveryMethod      String  @default("SELF_PACED_VIDEOS") // SELF_PACED_VIDEOS, INSTRUCTOR_LED_LIVE, etc.
+  deliveryMethod      String  @default("ONLINE_SELF_PACED") // ONLINE_SELF_PACED (main), NAIROBI_SADI_CAMPUS, FACE_TO_FACE, etc.
   durationDays        Int     @default(5)
-  cpdPoints           Int     @default(10)
+  cpdPoints           Int     @default(0) // 0 = no CPD for this course; set on upload when applicable
   priceZar            Float   @default(15000.0)
   priceUsd            Float   @default(950.0)
   isPublished         Boolean @default(true)
   featuredImage       String?
   promotionalVideoUrl String?
+  hasHdStream         Boolean @default(false) // only true when admin marks / uploads HD video
   targetAudience      String?
   learningObjectives  String?
   prerequisites       String?

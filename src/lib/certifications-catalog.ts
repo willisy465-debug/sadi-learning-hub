@@ -32,8 +32,9 @@ function entry(
   code: string,
   title: string,
   summary: string,
-  priceZar: number,
-  priceUsd: number
+  // Prices are admin-managed in the LMS (defaults stay 0 until set)
+  _priceZar = 0,
+  _priceUsd = 0
 ): CatalogCertification {
   return {
     slug: slugify(code, title),
@@ -42,8 +43,8 @@ function entry(
     shortTitle: title,
     body,
     tier,
-    priceZar,
-    priceUsd,
+    priceZar: 0,
+    priceUsd: 0,
     durationDays: tier === 'MASTER' || tier === 'CHARTERED' ? 90 : 60,
     cpdPoints: tier === 'MASTER' ? 40 : tier === 'CHARTERED' ? 30 : 20,
     summary,

@@ -28,7 +28,13 @@ export async function getCurrentUser(): Promise<JWTPayload | null> {
       roles: Array.isArray(user.roles) && user.roles.length > 0 ? user.roles : ['LEARNER'],
     };
   } catch (error) {
-    console.error('Error getting current user:', error);
+    // Next.js throws during static generation when cookies() is used — not a real auth failure.
+    const digest = typeof error === 'object' && error && 'digest' in error
+      ? String((error as { digest?: string }).digest)
+      : '';
+    if (digest !== 'DYNAMIC_SERVER_USAGE') {
+      console.error('Error getting current user:', error);
+    }
     return null;
   }
 }

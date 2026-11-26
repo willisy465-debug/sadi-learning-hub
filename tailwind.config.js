@@ -9,21 +9,21 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Kept `udemy.*` keys for compatibility; values remapped to SADI brand
-        udemy: {
-          purple: '#2B3960',      // Brand navy (primary)
-          darkPurple: '#1F2A48',  // Deeper navy for hover
-          black: '#1A2238',
-          gray: '#F4F7F5',        // Soft sage-tinted surface
-          grayBorder: '#D5E0DA',
-          white: '#ffffff',
-          accent: '#A2CEB7',      // Brand sage
+        // SADI brand palette. Keep this the single source of brand colour.
+        brand: {
+          navy: '#2B3960', // primary: buttons, links, headings
+          navyDark: '#1F2A48', // primary hover
+          ink: '#1A2238', // strong text and headings
+          slate: '#334155', // body text
+          sage: '#A2CEB7', // accent
+          sageDeep: '#5A9F7C', // accent on light backgrounds
+          gold: '#E0A93B', // prices
+          accent: '#A2CEB7',
+          mist: '#F4F7F5', // tinted surface (panels, table headers)
+          line: '#D5E0DA', // borders and dividers
+          surface: '#FBFDFA', // page background
         },
-        amber: {
-          500: '#2B3960',
-          400: '#1F2A48',
-          300: '#D5E0DA',
-        },
+        // Sage-tinted greens used for success / positive states.
         emerald: {
           50: '#F0F8F4',
           100: '#DCEFE6',
@@ -34,30 +34,10 @@ module.exports = {
           600: '#457A5F',
           700: '#365E49',
         },
-        sadi: {
-          navy: '#2B3960',
-          darkNavy: '#1F2A48',
-          card: '#F4F7F5',
-          gold: '#A2CEB7',
-          lightGold: '#C5E2D3',
-          darkGold: '#5A9F7C',
-          accentBlue: '#2B3960',
-          sage: '#A2CEB7',
-          sageDeep: '#5A9F7C',
-        },
-        brand: {
-          navy: '#2B3960',
-          navyDark: '#1F2A48',
-          sage: '#A2CEB7',
-          sageDeep: '#5A9F7C',
-          slate: '#1A2238',
-          accent: '#A2CEB7',
-          surface: '#F4F7F5',
-        },
       },
       fontFamily: {
-        sans: ['var(--font-sans)', 'Segoe UI', 'sans-serif'],
-        display: ['var(--font-display)', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'Plus Jakarta Sans', 'Segoe UI', 'sans-serif'],
+        display: ['var(--font-display)', 'Fraunces', 'Georgia', 'serif'],
       },
       boxShadow: {
         brand: '0 10px 30px -12px rgba(43, 57, 96, 0.35)',

@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { canManageCourses } from '@/lib/rbac';
 import { mergeOutlines, parseDocumentBuffer, type CurriculumOutline } from '@/lib/curriculum-parser';
 
+export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 

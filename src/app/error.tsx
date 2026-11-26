@@ -17,13 +17,13 @@ export default function GlobalError({
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
-      <div className="p-8 sm:p-12 rounded-3xl border border-udemy-grayBorder max-w-xl w-full text-center space-y-6 bg-white shadow-2xl">
-        <div className="w-16 h-16 rounded-2xl bg-udemy-purple/10 text-udemy-purple flex items-center justify-center mx-auto border border-udemy-purple/20">
+      <div className="p-8 sm:p-12 rounded-3xl border border-brand-line max-w-xl w-full text-center space-y-6 bg-white shadow-2xl">
+        <div className="w-16 h-16 rounded-2xl bg-brand-navy/10 text-brand-navy flex items-center justify-center mx-auto border border-brand-navy/20">
           <AlertTriangle className="w-8 h-8" />
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-black text-udemy-black tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black text-brand-ink tracking-tight">
             Temporary System Error
           </h2>
           <p className="text-sm text-slate-600 leading-relaxed">
@@ -31,7 +31,7 @@ export default function GlobalError({
           </p>
           {error.digest && (
             <p className="text-xs font-mono text-slate-500 pt-2">
-              Error Reference Digest: <span className="text-udemy-purple font-bold">{error.digest}</span>
+              Error Reference Digest: <span className="text-brand-navy font-bold">{error.digest}</span>
             </p>
           )}
         </div>
@@ -39,7 +39,7 @@ export default function GlobalError({
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
           <button
             onClick={() => reset()}
-            className="w-full sm:w-auto gold-button px-6 py-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-2 shadow-lg shadow-udemy-purple/20"
+            className="w-full sm:w-auto btn-primary px-6 py-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-2 shadow-lg shadow-brand-navy/20"
           >
             <RefreshCw className="w-4 h-4 text-slate-950" />
             <span>Try Reloading Page</span>
@@ -47,9 +47,9 @@ export default function GlobalError({
 
           <Link
             href="/"
-            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-udemy-gray border border-udemy-grayBorder hover:border-udemy-purple/40 text-slate-700 text-xs font-semibold flex items-center justify-center space-x-2 transition-colors"
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-mist border border-brand-line hover:border-brand-navy/40 text-slate-700 text-xs font-semibold flex items-center justify-center space-x-2 transition-colors"
           >
-            <Home className="w-4 h-4 text-udemy-purple" />
+            <Home className="w-4 h-4 text-brand-navy" />
             <span>Return to Home</span>
           </Link>
         </div>

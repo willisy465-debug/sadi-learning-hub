@@ -45,14 +45,14 @@ export default async function LearnerDashboardPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       
       {/* Welcome & Udemy "My Learning" Header */}
-      <div className="p-8 rounded-xl border border-udemy-grayBorder bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
+      <div className="p-8 rounded-xl border border-brand-line bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
         <div className="space-y-2">
-          <div className="inline-flex items-center space-x-2 text-xs text-udemy-purple font-semibold bg-udemy-purple/10 px-3 py-1 rounded-full border border-udemy-purple/20">
+          <div className="inline-flex items-center space-x-2 text-xs text-brand-navy font-semibold bg-brand-navy/10 px-3 py-1 rounded-full border border-brand-navy/20">
             <Sparkles className="w-3.5 h-3.5" />
             <span>SADI "My Learning" Hub</span>
           </div>
-          <h1 className="text-3xl font-black text-udemy-black tracking-tight">
-            Welcome back, <span className="text-udemy-purple">{user.firstName} {user.lastName}</span>
+          <h1 className="text-3xl font-black text-brand-ink tracking-tight">
+            Welcome back, <span className="text-brand-navy">{user.firstName} {user.lastName}</span>
           </h1>
           <p className="text-xs text-slate-500 font-medium">
             {user.email} • Executive Online Learner
@@ -62,14 +62,14 @@ export default async function LearnerDashboardPage() {
         <div className="flex items-center space-x-3">
           <Link
             href="/learner/certificates"
-            className="px-4 py-2.5 rounded border border-udemy-grayBorder hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center space-x-2 transition-colors"
+            className="px-4 py-2.5 rounded border border-brand-line hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center space-x-2 transition-colors"
           >
-            <Award className="w-4 h-4 text-udemy-purple" />
+            <Award className="w-4 h-4 text-brand-navy" />
             <span>My Certificates ({certificates.length})</span>
           </Link>
           <Link
             href="/courses"
-            className="gold-button px-5 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 shadow-lg shadow-amber-500/10"
+            className="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 shadow-lg shadow-amber-500/10"
           >
             <span>Explore Catalogue</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -79,9 +79,9 @@ export default async function LearnerDashboardPage() {
 
       {/* Udemy-Style "My Learning" Course Cards Grid */}
       <div className="space-y-6">
-        <div className="flex items-center justify-between border-b border-udemy-grayBorder pb-4">
-          <h2 className="text-xl font-bold text-udemy-black flex items-center">
-            <BookOpen className="w-5 h-5 text-udemy-purple mr-2" />
+        <div className="flex items-center justify-between border-b border-brand-line pb-4">
+          <h2 className="text-xl font-bold text-brand-ink flex items-center">
+            <BookOpen className="w-5 h-5 text-brand-navy mr-2" />
             <span>My Enrolled Courses</span>
           </h2>
           <span className="text-xs text-slate-500 font-mono font-bold">
@@ -91,29 +91,29 @@ export default async function LearnerDashboardPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {enrolments.length === 0 && (
-            <div className="md:col-span-2 p-10 rounded-xl border border-dashed border-udemy-grayBorder bg-slate-50 text-center space-y-4">
-              <BookOpen className="w-10 h-10 text-udemy-purple mx-auto" />
-              <h3 className="text-lg font-bold text-udemy-black">No enrolments yet</h3>
+            <div className="md:col-span-2 p-10 rounded-xl border border-dashed border-brand-line bg-slate-50 text-center space-y-4">
+              <BookOpen className="w-10 h-10 text-brand-navy mx-auto" />
+              <h3 className="text-lg font-bold text-brand-ink">No enrolments yet</h3>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
                 Browse the course catalogue and complete checkout to start learning in your classroom.
               </p>
-              <Link href="/courses" className="inline-flex items-center space-x-2 gold-button px-5 py-2.5 rounded-xl text-xs font-bold">
+              <Link href="/courses" className="inline-flex items-center space-x-2 btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">
                 <span>Explore Catalogue</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           )}
           {enrolments.map((enrolment) => (
-            <div key={enrolment.id} className="bg-white rounded-xl border border-udemy-grayBorder overflow-hidden space-y-6 flex flex-col justify-between hover:border-udemy-purple/40 transition-all duration-300 group shadow-md hover:shadow-lg">
+            <div key={enrolment.id} className="bg-white rounded-xl border border-brand-line overflow-hidden space-y-6 flex flex-col justify-between hover:border-brand-navy/40 transition-all duration-300 group shadow-md hover:shadow-lg">
               
               <div className="space-y-4 p-6">
-                <div className="aspect-video relative bg-udemy-gray border border-udemy-grayBorder mb-4 overflow-hidden rounded-lg">
+                <div className="aspect-video relative bg-brand-mist border border-brand-line mb-4 overflow-hidden rounded-lg">
                   <img
                     src={enrolment.course.featuredImage || 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1200&auto=format&fit=crop'}
                     alt={enrolment.course.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-3 py-1 rounded-full border border-udemy-purple/30 text-udemy-purple font-mono text-[10px] font-bold shadow-sm">
+                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-3 py-1 rounded-full border border-brand-navy/30 text-brand-navy font-mono text-[10px] font-bold shadow-sm">
                     {enrolment.course.code}
                   </div>
                   <div className="absolute bottom-3 right-3 bg-emerald-50/90 backdrop-blur px-2.5 py-1 rounded-full border border-emerald-200 text-emerald-700 text-[10px] font-bold flex items-center space-x-1 shadow-sm">
@@ -123,7 +123,7 @@ export default async function LearnerDashboardPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-lg font-bold text-udemy-black group-hover:text-udemy-purple transition-colors">
+                  <h3 className="text-lg font-bold text-brand-ink group-hover:text-brand-navy transition-colors">
                     {enrolment.course.title}
                   </h3>
                   <p className="text-xs text-slate-500 font-mono">
@@ -135,11 +135,11 @@ export default async function LearnerDashboardPage() {
                 <div className="space-y-2 pt-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-500 font-bold">Course Progress</span>
-                    <span className="font-bold text-udemy-purple font-mono">{enrolment.progressPercent?.toFixed(0) || 0}% Complete</span>
+                    <span className="font-bold text-brand-navy font-mono">{enrolment.progressPercent?.toFixed(0) || 0}% Complete</span>
                   </div>
-                  <div className="w-full h-2 bg-udemy-grayBorder overflow-hidden">
+                  <div className="w-full h-2 bg-brand-line overflow-hidden">
                     <div
-                      className="h-full bg-udemy-purple transition-all duration-500"
+                      className="h-full bg-brand-navy transition-all duration-500"
                       style={{ width: `${enrolment.progressPercent || 0}%` }}
                     />
                   </div>
@@ -147,10 +147,10 @@ export default async function LearnerDashboardPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="p-6 pt-4 border-t border-udemy-grayBorder flex items-center justify-between gap-3 bg-slate-50">
+              <div className="p-6 pt-4 border-t border-brand-line flex items-center justify-between gap-3 bg-slate-50">
                 <Link
                   href={`/learner/courses/${enrolment.course.id}/learn`}
-                  className="flex-1 udemy-button-primary py-3 text-xs flex items-center justify-center space-x-2"
+                  className="flex-1 btn-primary py-3 text-xs flex items-center justify-center space-x-2"
                 >
                   <PlayCircle className="w-4 h-4" />
                   <span>Continue Learning</span>
@@ -159,9 +159,9 @@ export default async function LearnerDashboardPage() {
                 {enrolment.course.examinations && enrolment.course.examinations.length > 0 && (
                   <Link
                     href={`/learner/exams/${enrolment.course.examinations[0].id}`}
-                    className="px-4 py-3 rounded bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center space-x-1.5 border border-udemy-grayBorder transition-colors"
+                    className="px-4 py-3 rounded bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center space-x-1.5 border border-brand-line transition-colors"
                   >
-                    <FileText className="w-4 h-4 text-udemy-purple" />
+                    <FileText className="w-4 h-4 text-brand-navy" />
                     <span>CPD Exam</span>
                   </Link>
                 )}

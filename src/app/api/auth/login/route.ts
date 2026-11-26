@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword, hashPassword, setAuthCookie, logAuditEvent } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+
 // Helper to seed demo accounts on demand if the database is empty or user is missing
 async function ensureDemoUser(email: string) {
   const demoEmails = [

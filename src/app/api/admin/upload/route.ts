@@ -6,6 +6,7 @@ import { join, extname } from 'path';
 import { getCurrentUser } from '@/lib/auth';
 import { canManageCourses } from '@/lib/rbac';
 
+export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const DOC_MAX_BYTES = 50 * 1024 * 1024; // 50 MB

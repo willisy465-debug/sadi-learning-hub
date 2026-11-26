@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser, hashPassword, verifyPassword, setAuthCookie, logAuditEvent } from '@/lib/auth';
+import { generateDelegatePassword, sendDelegateWelcomeEmail } from '@/lib/mail';
+import { recordPaidEnrolmentBilling } from '@/lib/billing';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
@@ -55,6 +59,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Course not found in online catalogue' }, { status: 404 });
     }
 
+    const publishedZar = Number(course.priceZar) || 0;
+    const publishedUsd = Number(course.priceUsd) || 0;
+    if (publishedZar <= 0 && publishedUsd <= 0) {
+      return NextResponse.json(
+        { error: 'Tuition for this programme has not been set yet. Please contact SADI or try again after pricing is published.' },
+        { status: 400 }
+      );
+    }
+
     // 2. Identify or Create User Credentials
     let currentUser = await getCurrentUser();
     let targetUser: any = null;
@@ -103,11 +116,13 @@ export async function POST(request: Request) {
           }
         }
       } else {
-        // Create brand new delegate account
-        const userPassword = password || 'SadiOnline2026!';
+        // Create brand new delegate account — password emailed to them
+        const userPassword =
+          typeof password === 'string' && password.trim().length >= 8
+            ? password.trim()
+            : generateDelegatePassword();
         const passwordHash = await hashPassword(userPassword);
 
-        // Fetch or create LEARNER role
         let role;
         try {
           role = await prisma.role.findUnique({ where: { code: 'LEARNER' } });
@@ -136,7 +151,7 @@ export async function POST(request: Request) {
               firstName: newFirstName,
               lastName: newLastName,
               country: country || 'South Africa',
-              jobTitle: 'Executive Delegate',
+              jobTitle: organisationName ? `Delegate · ${organisationName}` : 'Executive Delegate',
               isActive: true,
               userRoles: {
                 create: { roleId: role.id },
@@ -144,6 +159,20 @@ export async function POST(request: Request) {
             },
             include: { userRoles: { include: { role: true } } },
           });
+
+          const mailResult = await sendDelegateWelcomeEmail({
+            email: cleanEmail,
+            firstName: newFirstName,
+            lastName: newLastName,
+            password: userPassword,
+          });
+          await logAuditEvent(
+            cleanEmail,
+            'USER_REGISTER',
+            'USER',
+            `Checkout created delegate account; welcome email ${mailResult.success ? 'sent' : 'pending/failed'}`,
+            targetUser.id
+          );
         } catch (createErr) {
           console.warn('Fallback delegate object creation:', createErr);
           targetUser = {
@@ -227,53 +256,17 @@ export async function POST(request: Request) {
       enrolment = { id: `enrol-${Date.now()}`, courseId: course.id };
     }
 
-    // 6. Generate Paid Registration & Official Invoice
-    const invoiceNumber = `SADI-INV-2026-${Math.floor(10000 + Math.random() * 90000)}`;
-    const regNumber = `SADI-REG-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-
+    // 6. Generate paid registration, tax invoice + receipt; email delegate; notify admin
+    let billing: Awaited<ReturnType<typeof recordPaidEnrolmentBilling>> | null = null;
     try {
-      const reg = await prisma.registration.create({
-        data: {
-          registrationNumber: regNumber,
-          userId: targetUser.id,
-          courseId: course.id,
-          cohortId: selectedCohortId!,
-          totalAmount: course.priceZar,
-          status: 'CONFIRMED',
-        },
-      });
-
-      const totalWithTax = course.priceZar * 1.15;
-      const invoice = await prisma.invoice.create({
-        data: {
-          invoiceNumber,
-          registrationId: reg.id,
-          billedToName: `${targetUser.firstName} ${targetUser.lastName}`,
-          billedToEmail: targetUser.email,
-          currency: 'ZAR',
-          subtotal: course.priceZar,
-          taxAmount: course.priceZar * 0.15,
-          totalAmount: totalWithTax,
-          paidAmount: totalWithTax,
-          balanceDue: 0,
-          dueDate: new Date(),
-          status: 'PAID',
-        },
-      });
-
-      await prisma.payment.create({
-        data: {
-          receiptNumber: `SADI-REC-2026-${Math.floor(10000 + Math.random() * 90000)}`,
-          invoiceId: invoice.id,
-          registrationId: reg.id,
-          paymentMethod: paymentMethod || 'INSTANT_DEMO',
-          transactionRef: `TX-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
-          currency: 'ZAR',
-          amount: totalWithTax,
-          status: 'COMPLETED',
-          payerEmail: targetUser.email,
-          idempotencyKey: `checkout-${targetUser.id}-${course.id}-${Date.now()}`,
-        },
+      billing = await recordPaidEnrolmentBilling({
+        user: targetUser,
+        course,
+        cohortId: selectedCohortId!,
+        enrolmentId: enrolment?.id,
+        paymentMethod: paymentMethod || 'INSTANT_DEMO',
+        organisationName: organisationName || null,
+        country: country || targetUser.country || 'South Africa',
       });
     } catch (billingErr) {
       console.warn('Billing record creation fallback:', billingErr);
@@ -283,14 +276,18 @@ export async function POST(request: Request) {
       targetUser.email,
       'MARKETPLACE_ONLINE_PURCHASE',
       'ENROLMENT',
-      `Purchased 100% Online Access to ${course.code} via ${paymentMethod} - Invoice ${invoiceNumber}`,
+      `Purchased online access to ${course.code} via ${paymentMethod}${
+        billing ? ` · Invoice ${billing.invoiceNumber} · Receipt ${billing.receiptNumber}` : ''
+      }`,
       targetUser.id,
       enrolment?.id
     );
 
     return NextResponse.json({
       success: true,
-      message: 'Instant online course checkout completed successfully!',
+      message: billing?.emailSent
+        ? 'Checkout complete. Invoice and receipt have been emailed to you.'
+        : 'Checkout complete. Invoice and receipt were generated and recorded for admin.',
       redirectUrl: `/learner/courses/${course.id}/learn`,
       user: {
         id: targetUser.id,
@@ -298,7 +295,10 @@ export async function POST(request: Request) {
         firstName: targetUser.firstName,
         lastName: targetUser.lastName,
       },
-      invoiceNumber,
+      invoiceNumber: billing?.invoiceNumber || null,
+      receiptNumber: billing?.receiptNumber || null,
+      registrationNumber: billing?.registrationNumber || null,
+      emailSent: billing?.emailSent || false,
       courseCode: course.code,
     });
   } catch (error: any) {

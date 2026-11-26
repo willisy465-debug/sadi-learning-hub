@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 import { canManageCourses } from '@/lib/rbac';
+import { ensureDefaultCategories } from '@/lib/auto-category';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
@@ -9,6 +12,8 @@ export async function GET() {
     if (!canManageCourses(user)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
+
+    await ensureDefaultCategories();
 
     const categories = await prisma.courseCategory.findMany({
       orderBy: { displayOrder: 'asc' },

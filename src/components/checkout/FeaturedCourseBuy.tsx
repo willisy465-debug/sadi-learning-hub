@@ -23,10 +23,7 @@ export function FeaturedCourseBuy({ course }: FeaturedCourseBuyProps) {
 
   if (isDemo) {
     return (
-      <Link
-        href={`/courses/${course.slug}`}
-        className="col-span-1 px-4 py-3 rounded-xl bg-udemy-purple text-white text-xs font-bold flex items-center justify-center shadow-lg shadow-udemy-purple/20 hover:bg-udemy-darkPurple transition-colors"
-      >
+      <Link href={`/courses/${course.slug}`} className="btn-primary w-full text-sm !py-2.5">
         View & Enroll
       </Link>
     );
@@ -34,18 +31,10 @@ export function FeaturedCourseBuy({ course }: FeaturedCourseBuyProps) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="col-span-1 px-4 py-3 rounded-xl bg-udemy-purple text-white text-xs font-bold flex items-center justify-center shadow-lg shadow-udemy-purple/20 hover:bg-udemy-darkPurple transition-colors"
-      >
+      <button type="button" onClick={() => setOpen(true)} className="btn-primary w-full text-sm !py-2.5">
         Buy Course
       </button>
-      <InstantCheckoutModal
-        course={course}
-        isOpen={open}
-        onClose={() => setOpen(false)}
-      />
+      <InstantCheckoutModal course={course} isOpen={open} onClose={() => setOpen(false)} />
     </>
   );
 }

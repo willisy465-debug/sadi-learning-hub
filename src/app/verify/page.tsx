@@ -18,13 +18,13 @@ export default function VerifyLandingPage({
     <div className="bg-white min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
         <div className="text-center space-y-3">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-udemy-purple to-udemy-darkPurple flex items-center justify-center shadow-xl shadow-udemy-purple/20 mb-2">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-navy to-brand-navyDark flex items-center justify-center shadow-xl shadow-brand-navy/20 mb-2">
             <Shield className="w-8 h-8 text-white font-bold" />
           </div>
-          <h1 className="text-3xl font-black text-udemy-black tracking-tight">
+          <h1 className="text-3xl font-semibold text-brand-ink tracking-tight">
             Southern Africa Development Institute
           </h1>
-          <p className="text-xs text-udemy-purple font-semibold uppercase tracking-widest">
+          <p className="text-xs text-brand-navy font-semibold uppercase tracking-widest">
             Official Credential Verification Portal
           </p>
         </div>
@@ -36,18 +36,18 @@ export default function VerifyLandingPage({
               name="code"
               required
               placeholder="Enter verification code (e.g. VER-SADI-90412-AD)"
-              className="flex-1 px-4 py-3 rounded-xl border border-udemy-grayBorder bg-udemy-gray text-sm text-udemy-black focus:outline-none focus:border-udemy-purple focus:ring-1 focus:ring-udemy-purple/20 font-mono"
+              className="flex-1 px-4 py-3 rounded-xl border border-brand-line bg-brand-mist text-sm text-brand-ink focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy/20 font-mono"
             />
             <button
               type="submit"
-              className="px-6 py-3 rounded-xl bg-udemy-purple text-white text-sm font-bold hover:bg-udemy-darkPurple transition-colors"
+              className="px-6 py-3 rounded-xl bg-brand-navy text-white text-sm font-bold hover:bg-brand-navyDark transition-colors"
             >
               Verify
             </button>
           </div>
           <p className="text-center text-xs text-slate-500">
             Try the sample credential:{' '}
-            <Link href="/verify/VER-SADI-90412-AD" className="text-udemy-purple font-mono font-bold hover:underline">
+            <Link href="/verify/VER-SADI-90412-AD" className="text-brand-navy font-mono font-bold hover:underline">
               VER-SADI-90412-AD
             </Link>
           </p>

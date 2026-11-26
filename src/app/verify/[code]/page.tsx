@@ -58,13 +58,13 @@ export default async function CertificateVerificationPage({
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
         
         <div className="text-center space-y-3">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-udemy-purple to-udemy-darkPurple flex items-center justify-center shadow-xl shadow-udemy-purple/20 mb-2">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-navy to-brand-navyDark flex items-center justify-center shadow-xl shadow-brand-navy/20 mb-2">
             <Shield className="w-8 h-8 text-white font-bold" />
           </div>
-          <h1 className="text-3xl font-black text-udemy-black tracking-tight">
+          <h1 className="text-3xl font-semibold text-brand-ink tracking-tight">
             Southern Africa Development Institute
           </h1>
-          <p className="text-xs text-udemy-purple font-semibold uppercase tracking-widest">
+          <p className="text-xs text-brand-navy font-semibold uppercase tracking-widest">
             Official Credential Verification Portal
           </p>
         </div>
@@ -77,11 +77,11 @@ export default async function CertificateVerificationPage({
               name="code"
               defaultValue={code}
               placeholder="Enter verification code (e.g. VER-SADI-90412-AD)"
-              className="flex-1 px-4 py-3 rounded-xl border border-udemy-grayBorder bg-udemy-gray text-sm text-udemy-black focus:outline-none focus:border-udemy-purple focus:ring-1 focus:ring-udemy-purple/20 font-mono"
+              className="flex-1 px-4 py-3 rounded-xl border border-brand-line bg-brand-mist text-sm text-brand-ink focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy/20 font-mono"
             />
             <button
               type="submit"
-              className="px-6 py-3 rounded-xl bg-udemy-purple text-white text-sm font-bold hover:bg-udemy-darkPurple transition-colors"
+              className="px-6 py-3 rounded-xl bg-brand-navy text-white text-sm font-bold hover:bg-brand-navyDark transition-colors"
             >
               Verify
             </button>
@@ -91,7 +91,7 @@ export default async function CertificateVerificationPage({
         {lookupError ? (
           <div className="bg-white p-10 rounded-3xl border border-amber-300 text-center space-y-4 shadow-lg">
             <AlertTriangle className="w-8 h-8 text-amber-600 mx-auto" />
-            <h3 className="text-xl font-bold text-udemy-black">Verification Temporarily Unavailable</h3>
+            <h3 className="text-xl font-bold text-brand-ink">Verification Temporarily Unavailable</h3>
             <p className="text-xs text-slate-600">Please try again shortly.</p>
           </div>
         ) : certificate && isValid && !isExpired ? (
@@ -112,32 +112,32 @@ export default async function CertificateVerificationPage({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
               
-              <div className="space-y-1 p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+              <div className="space-y-1 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Certificate Holder</p>
-                <p className="text-base font-bold text-udemy-black">{certificate.learnerName}</p>
+                <p className="text-base font-bold text-brand-ink">{certificate.learnerName}</p>
                 <p className="text-slate-600">{certificate.user?.email}</p>
               </div>
 
-              <div className="space-y-1 p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+              <div className="space-y-1 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Certificate Number</p>
-                <p className="text-base font-bold text-udemy-purple font-mono">{certificate.certificateNumber}</p>
+                <p className="text-base font-bold text-brand-navy font-mono">{certificate.certificateNumber}</p>
                 <p className="text-slate-600">Verification Code: {certificate.verificationCode}</p>
               </div>
 
-              <div className="md:col-span-2 space-y-1 p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+              <div className="md:col-span-2 space-y-1 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Awarded Programme Title</p>
-                <p className="text-base font-bold text-udemy-black">{certificate.courseTitle}</p>
+                <p className="text-base font-bold text-brand-ink">{certificate.courseTitle}</p>
                 <p className="text-slate-600 font-mono">Course Code: {certificate.course?.code}</p>
               </div>
 
-              <div className="space-y-1 p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+              <div className="space-y-1 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Date of Issuance</p>
                 <p className="text-sm font-bold text-slate-800">
                   {new Date(certificate.issueDate).toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </p>
               </div>
 
-              <div className="space-y-1 p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+              <div className="space-y-1 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">CPD Points Accredited</p>
                 <p className="text-sm font-bold text-emerald-600 flex items-center">
                   <Award className="w-4 h-4 mr-1 text-emerald-600" />
@@ -147,25 +147,25 @@ export default async function CertificateVerificationPage({
 
             </div>
 
-            <div className="p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder space-y-2">
+            <div className="p-4 rounded-2xl bg-brand-mist border border-brand-line space-y-2">
               <div className="flex items-center space-x-2 text-slate-600 text-[11px] font-semibold">
-                <Lock className="w-3.5 h-3.5 text-udemy-purple" />
+                <Lock className="w-3.5 h-3.5 text-brand-navy" />
                 <span>Digital SHA-256 Cryptographic Signature</span>
               </div>
-              <p className="font-mono text-[10px] text-slate-600 break-all bg-white p-2 rounded-lg border border-udemy-grayBorder">
+              <p className="font-mono text-[10px] text-slate-600 break-all bg-white p-2 rounded-lg border border-brand-line">
                 {certificate.digitalSignature}
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-udemy-grayBorder">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-brand-line">
               <div className="text-[11px] text-slate-600 flex items-center space-x-2">
-                <Building className="w-4 h-4 text-udemy-purple" />
+                <Building className="w-4 h-4 text-brand-navy" />
                 <span>Issued by SADI Academic Governance Council, Brooklyn Office Park, Pretoria</span>
               </div>
 
               <Link
                 href="/courses"
-                className="gold-button px-5 py-2.5 rounded-xl font-bold text-xs text-white"
+                className="btn-primary px-5 py-2.5 rounded-xl font-bold text-xs text-white"
               >
                 Browse SADI Courses
               </Link>
@@ -194,17 +194,17 @@ export default async function CertificateVerificationPage({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+              <div className="p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Certificate Holder</p>
-                <p className="text-base font-bold text-udemy-black">{certificate.learnerName}</p>
+                <p className="text-base font-bold text-brand-ink">{certificate.learnerName}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+              <div className="p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Certificate Number</p>
-                <p className="text-base font-bold text-udemy-purple font-mono">{certificate.certificateNumber}</p>
+                <p className="text-base font-bold text-brand-navy font-mono">{certificate.certificateNumber}</p>
               </div>
-              <div className="md:col-span-2 p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+              <div className="md:col-span-2 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Programme</p>
-                <p className="text-base font-bold text-udemy-black">{certificate.courseTitle}</p>
+                <p className="text-base font-bold text-brand-ink">{certificate.courseTitle}</p>
               </div>
             </div>
           </div>
@@ -213,7 +213,7 @@ export default async function CertificateVerificationPage({
             <div className="w-14 h-14 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
               <AlertTriangle className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-bold text-udemy-black">Certificate Verification Failed</h3>
+            <h3 className="text-2xl font-bold text-brand-ink">Certificate Verification Failed</h3>
             <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
               {code ? (
                 <>
@@ -226,7 +226,7 @@ export default async function CertificateVerificationPage({
               )}
             </p>
             <div className="pt-2">
-              <Link href="/" className="px-6 py-2.5 rounded-xl bg-udemy-gray border border-udemy-grayBorder text-udemy-black font-semibold text-xs hover:bg-slate-200 transition-colors">
+              <Link href="/" className="px-6 py-2.5 rounded-xl bg-brand-mist border border-brand-line text-brand-ink font-semibold text-xs hover:bg-slate-200 transition-colors">
                 Return to Homepage
               </Link>
             </div>

@@ -12,6 +12,8 @@ const fallbackCourses: Record<string, any> = {
     code: 'FIN-801',
     title: 'Executive Public Finance Management & IPSAS Standards',
     shortDescription: 'Master modern international public sector accounting standards, national budget monitoring, and financial auditing through 100% online video lectures.',
+    learningObjectives:
+      '• Master IPSAS accrual accounting and public-sector financial reporting.\n• Analyse public-sector financial statements for audit and oversight.\n• Apply national budget monitoring and fiscal compliance practices.\n• Earn 20 CPD points and a SADI-verified digital certificate.',
     deliveryMethod: 'ONLINE_SELF_PACED',
     durationDays: 5,
     cpdPoints: 20,
@@ -36,6 +38,8 @@ const fallbackCourses: Record<string, any> = {
     code: 'GOV-902',
     title: 'Corporate Governance, Risk & Board Leadership',
     shortDescription: 'Strategic online masterclass on governance frameworks for state-owned enterprises, central banks, and corporate entities across Africa.',
+    learningObjectives:
+      '• Apply King IV and board leadership protocols in institutional settings.\n• Strengthen board committee oversight and ethical leadership practice.\n• Mitigate enterprise risk in state-owned and corporate entities.\n• Earn 25 CPD points and a SADI-verified digital certificate.',
     deliveryMethod: 'ONLINE_SELF_PACED',
     durationDays: 5,
     cpdPoints: 25,
@@ -60,6 +64,8 @@ const fallbackCourses: Record<string, any> = {
     code: 'ICT-703',
     title: 'Cybersecurity Policy & Public Sector Digital Transformation',
     shortDescription: 'Comprehensive online cyber risk management, infrastructure protection, and digital governance hosted e-learning programme.',
+    learningObjectives:
+      '• Design cybersecurity policy for public-sector digital programmes.\n• Protect critical information infrastructure against cyber threats.\n• Apply POPIA and GDPR compliance in digital transformation projects.\n• Earn 15 CPD points and a SADI-verified digital certificate.',
     deliveryMethod: 'ONLINE_SELF_PACED',
     durationDays: 4,
     cpdPoints: 15,
@@ -84,6 +90,8 @@ const fallbackCourses: Record<string, any> = {
     code: 'PRO-604',
     title: 'Public Procurement, Contract Management & PPPs',
     shortDescription: 'Advanced online course on transparent tender evaluation, legal contract compliance, and Public-Private Partnership structuring.',
+    learningObjectives:
+      '• Apply transparent tender evaluation and public procurement rules.\n• Manage contracts and supplier performance effectively.\n• Structure Public-Private Partnership agreements and risk allocation.\n• Earn 20 CPD points and a SADI-verified digital certificate.',
     deliveryMethod: 'ONLINE_SELF_PACED',
     durationDays: 5,
     cpdPoints: 20,

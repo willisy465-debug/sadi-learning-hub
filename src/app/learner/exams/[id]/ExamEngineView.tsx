@@ -112,13 +112,13 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
     <div className="min-h-screen bg-slate-50 flex flex-col">
       
       {/* Exam Header Bar */}
-      <div className="bg-white px-6 py-4 border-b border-udemy-grayBorder flex items-center justify-between sticky top-0 z-30 shadow-sm">
+      <div className="bg-white px-6 py-4 border-b border-brand-line flex items-center justify-between sticky top-0 z-30 shadow-sm">
         <div className="flex items-center space-x-3">
-          <div className="w-9 h-9 rounded-xl bg-udemy-purple/10 text-udemy-purple font-mono font-bold flex items-center justify-center border border-udemy-purple/20">
+          <div className="w-9 h-9 rounded-xl bg-brand-navy/10 text-brand-navy font-mono font-bold flex items-center justify-center border border-brand-navy/20">
             {exam.code}
           </div>
           <div>
-            <h1 className="text-sm font-bold text-udemy-black truncate max-w-md">{exam.title}</h1>
+            <h1 className="text-sm font-bold text-brand-ink truncate max-w-md">{exam.title}</h1>
             <p className="text-[10px] text-slate-500 font-medium">Candidate: {userName} ({userEmail})</p>
           </div>
         </div>
@@ -132,8 +132,8 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
             <span>{isOnline ? 'Auto-Syncing Answers' : 'Offline (Saved Locally)'}</span>
           </div>
 
-          <div className="px-4 py-2 rounded-xl bg-white border border-udemy-grayBorder text-udemy-black font-mono font-bold text-sm flex items-center space-x-2 shadow-sm">
-            <Clock className="w-4 h-4 animate-pulse text-udemy-purple" />
+          <div className="px-4 py-2 rounded-xl bg-white border border-brand-line text-brand-ink font-mono font-bold text-sm flex items-center space-x-2 shadow-sm">
+            <Clock className="w-4 h-4 animate-pulse text-brand-navy" />
             <span>{String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}</span>
           </div>
         </div>
@@ -144,7 +144,7 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
         
         {submittedResult ? (
           /* Result Summary & Certificate Access */
-          <div className="bg-white p-10 rounded-xl border border-udemy-grayBorder text-center space-y-6 shadow-sm">
+          <div className="bg-white p-10 rounded-xl border border-brand-line text-center space-y-6 shadow-sm">
             <div className={`w-16 h-16 rounded-full mx-auto flex items-center justify-center ${
               submittedResult.isPassed ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'
             }`}>
@@ -152,11 +152,11 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-3xl font-black text-udemy-black">
+              <h2 className="text-3xl font-semibold text-brand-ink">
                 {submittedResult.isPassed ? 'Congratulations! Examination Passed' : 'Examination Attempt Complete'}
               </h2>
               <p className="text-sm text-slate-600 font-medium">
-                Final Score: <span className="font-bold text-udemy-purple font-mono text-xl">{submittedResult.scorePercent}%</span> (Required Pass Mark: {exam.passMarkPercent}%)
+                Final Score: <span className="font-bold text-brand-navy font-mono text-xl">{submittedResult.scorePercent}%</span> (Required Pass Mark: {exam.passMarkPercent}%)
               </p>
             </div>
 
@@ -165,7 +165,7 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
                 <p className="text-xs font-medium">Your official SADI Verifiable Certificate of Achievement has been generated and signed!</p>
                 <button
                   onClick={() => router.push('/learner/certificates')}
-                  className="w-full udemy-button-primary py-3 rounded font-bold text-xs flex items-center justify-center space-x-2"
+                  className="w-full btn-primary py-3 rounded font-bold text-xs flex items-center justify-center space-x-2"
                 >
                   <Award className="w-4 h-4" />
                   <span>View & Download My Certificate</span>
@@ -176,7 +176,7 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
             <div>
               <button
                 onClick={() => router.push('/learner/dashboard')}
-                className="px-6 py-2.5 rounded bg-white border border-udemy-grayBorder text-slate-600 font-bold text-xs hover:text-udemy-black hover:bg-slate-50 transition-colors"
+                className="px-6 py-2.5 rounded bg-white border border-brand-line text-slate-600 font-bold text-xs hover:text-brand-ink hover:bg-slate-50 transition-colors"
               >
                 Return to Dashboard
               </button>
@@ -198,10 +198,10 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
                     onClick={() => setActiveQuestionIndex(idx)}
                     className={`w-9 h-9 rounded-full font-mono text-xs font-bold transition-all flex items-center justify-center ${
                       isCurrent
-                        ? 'bg-udemy-purple text-white shadow-sm'
+                        ? 'bg-brand-navy text-white shadow-sm'
                         : isAnswered
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-white text-slate-500 border border-udemy-grayBorder'
+                        : 'bg-white text-slate-500 border border-brand-line'
                     }`}
                   >
                     {idx + 1}
@@ -212,16 +212,16 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
 
             {/* Current Question Card */}
             {currentQuestion && (
-              <div className="bg-white p-8 rounded-xl border border-udemy-grayBorder space-y-6 shadow-sm">
+              <div className="bg-white p-8 rounded-xl border border-brand-line space-y-6 shadow-sm">
                 
-                <div className="flex items-center justify-between border-b border-udemy-grayBorder pb-4">
-                  <span className="text-xs font-bold text-udemy-purple uppercase tracking-wider font-mono">
+                <div className="flex items-center justify-between border-b border-brand-line pb-4">
+                  <span className="text-xs font-bold text-brand-navy uppercase tracking-wider font-mono">
                     Question {activeQuestionIndex + 1} of {exam.questions.length} • {currentQuestion.points} Points
                   </span>
                   <span className="text-xs text-slate-500 font-bold uppercase">{currentQuestion.questionType.replace(/_/g, ' ')}</span>
                 </div>
 
-                <h3 className="text-lg font-bold text-udemy-black leading-relaxed">
+                <h3 className="text-lg font-bold text-brand-ink leading-relaxed">
                   {currentQuestion.questionText}
                 </h3>
 
@@ -237,12 +237,12 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
                           onClick={() => handleSelectOption(currentQuestion.id, opt.id)}
                           className={`w-full text-left p-4 rounded-xl text-xs font-medium transition-all flex items-center justify-between ${
                             isSelected
-                              ? 'bg-udemy-purple/5 text-udemy-purple border-2 border-udemy-purple shadow-sm'
-                              : 'bg-white text-slate-700 border border-udemy-grayBorder hover:border-udemy-purple/30 hover:bg-slate-50'
+                              ? 'bg-brand-navy/5 text-brand-navy border-2 border-brand-navy shadow-sm'
+                              : 'bg-white text-slate-700 border border-brand-line hover:border-brand-navy/30 hover:bg-slate-50'
                           }`}
                         >
                           <span>{opt.optionText}</span>
-                          {isSelected && <CheckCircle className="w-4 h-4 text-udemy-purple shrink-0 ml-2" />}
+                          {isSelected && <CheckCircle className="w-4 h-4 text-brand-navy shrink-0 ml-2" />}
                         </button>
                       );
                     })}
@@ -258,17 +258,17 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
                       value={answers[currentQuestion.id]?.essayAnswer || ''}
                       onChange={(e) => handleEssayChange(currentQuestion.id, e.target.value)}
                       placeholder="Type your response here..."
-                      className="w-full p-4 rounded-xl bg-white border border-udemy-grayBorder text-udemy-black text-xs focus:border-udemy-purple focus:outline-none focus:ring-1 focus:ring-udemy-purple/20"
+                      className="w-full p-4 rounded-xl bg-white border border-brand-line text-brand-ink text-xs focus:border-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy/20"
                     />
                   </div>
                 )}
 
                 {/* Question Navigation Controls */}
-                <div className="flex items-center justify-between pt-6 border-t border-udemy-grayBorder">
+                <div className="flex items-center justify-between pt-6 border-t border-brand-line">
                   <button
                     disabled={activeQuestionIndex === 0}
                     onClick={() => setActiveQuestionIndex(activeQuestionIndex - 1)}
-                    className="px-4 py-2.5 rounded bg-white border border-udemy-grayBorder text-slate-500 text-xs font-bold disabled:opacity-30 flex items-center space-x-1 hover:bg-slate-50 hover:text-udemy-black transition-colors"
+                    className="px-4 py-2.5 rounded bg-white border border-brand-line text-slate-500 text-xs font-bold disabled:opacity-30 flex items-center space-x-1 hover:bg-slate-50 hover:text-brand-ink transition-colors"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Previous Question</span>
@@ -277,7 +277,7 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
                   {activeQuestionIndex < exam.questions.length - 1 ? (
                     <button
                       onClick={() => setActiveQuestionIndex(activeQuestionIndex + 1)}
-                      className="px-5 py-2.5 rounded bg-white hover:bg-slate-50 text-udemy-purple text-xs font-bold flex items-center space-x-1 border border-udemy-grayBorder hover:border-udemy-purple/30 transition-colors"
+                      className="px-5 py-2.5 rounded bg-white hover:bg-slate-50 text-brand-navy text-xs font-bold flex items-center space-x-1 border border-brand-line hover:border-brand-navy/30 transition-colors"
                     >
                       <span>Next Question</span>
                       <ArrowRight className="w-4 h-4" />
@@ -286,7 +286,7 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
                     <button
                       onClick={handleSubmitExam}
                       disabled={isSubmitting}
-                      className="udemy-button-primary px-6 py-2.5 rounded text-xs font-bold flex items-center space-x-2"
+                      className="btn-primary px-6 py-2.5 rounded text-xs font-bold flex items-center space-x-2"
                     >
                       <Send className="w-4 h-4" />
                       <span>{isSubmitting ? 'Submitting Examination...' : 'Submit Examination'}</span>

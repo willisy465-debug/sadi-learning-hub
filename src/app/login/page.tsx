@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Shield, Lock, Mail, User, Building, MapPin, CheckCircle, ArrowRight, KeyRound } from 'lucide-react';
@@ -8,10 +8,14 @@ import { Shield, Lock, Mail, User, Building, MapPin, CheckCircle, ArrowRight, Ke
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isRegisterInitial = searchParams.get('register') === 'true';
+  const wantRegister = searchParams.get('register') === 'true';
   const redirect = searchParams.get('redirect') || '/learner/dashboard';
 
-  const [isRegister, setIsRegister] = useState(isRegisterInitial);
+  const [isRegister, setIsRegister] = useState(wantRegister);
+
+  useEffect(() => {
+    setIsRegister(wantRegister);
+  }, [wantRegister]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -24,11 +28,13 @@ function LoginForm() {
   const [department, setDepartment] = useState('');
   const [managerEmail, setManagerEmail] = useState('');
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfo('');
     setLoading(true);
 
     try {
@@ -36,7 +42,6 @@ function LoginForm() {
       const body = isRegister
         ? {
             email,
-            password,
             firstName,
             lastName,
             country,
@@ -61,6 +66,13 @@ function LoginForm() {
         setError(data.error || 'Authentication failed');
         setLoading(false);
         return;
+      }
+
+      if (isRegister) {
+        setInfo(
+          data.message ||
+            'Account created. Your login password has been emailed to you.'
+        );
       }
 
       if (searchParams.get('redirect') && searchParams.get('redirect') !== '/learner/dashboard') {
@@ -91,18 +103,18 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-udemy-gray relative overflow-hidden">
+    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-brand-mist relative overflow-hidden">
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-brand-sage/30 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 right-10 w-64 h-64 bg-brand-navy/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-md w-full space-y-8 relative z-10">
         <div className="text-center">
           <img
-            src="/sadi-logo.png"
+            src="/sadi-logo-solid.png"
             alt="Southern Africa Development Institute"
-            className="mx-auto h-[2.21rem] sm:h-[2.62rem] w-auto max-w-[206px] object-contain mb-4 bg-transparent border-0 shadow-none mix-blend-multiply"
+            className="sadi-logo mx-auto h-[3.25rem] sm:h-[4rem] w-auto max-w-[300px] object-contain mb-4"
           />
-          <p className="mt-2 text-sm text-udemy-black">
+          <p className="mt-2 text-sm text-brand-ink">
             {isRegister
               ? 'Create your Pan-African professional delegate account'
               : 'Sign in to access your courses, certificates & examinations'}
@@ -110,7 +122,7 @@ function LoginForm() {
         </div>
 
         {!isRegister && (
-          <div className="bg-white p-4 rounded-2xl border border-udemy-grayBorder shadow-sm space-y-2">
+          <div className="bg-white p-4 rounded-2xl border border-brand-line shadow-sm space-y-2">
             <div className="flex items-center space-x-2 text-xs font-semibold text-[#2B3960]">
               <KeyRound className="w-4 h-4" />
               <span>1-Click Demo Login Presets (Password: Password123!)</span>
@@ -119,14 +131,14 @@ function LoginForm() {
               <button
                 type="button"
                 onClick={() => handleQuickLogin('learner@saditraining.com')}
-                className="px-2.5 py-1.5 rounded-lg bg-udemy-gray hover:bg-udemy-gray text-black text-left border border-udemy-grayBorder truncate"
+                className="px-2.5 py-1.5 rounded-lg bg-brand-mist hover:bg-brand-mist text-black text-left border border-brand-line truncate"
               >
                 👤 Learner Delegate
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickLogin('facilitator@saditraining.com')}
-                className="px-2.5 py-1.5 rounded-lg bg-udemy-gray hover:bg-udemy-gray text-black text-left border border-udemy-grayBorder truncate"
+                className="px-2.5 py-1.5 rounded-lg bg-brand-mist hover:bg-brand-mist text-black text-left border border-brand-line truncate"
               >
                 👨‍🏫 Facilitator
               </button>
@@ -134,11 +146,17 @@ function LoginForm() {
           </div>
         )}
 
-        <div className="bg-white p-8 rounded-3xl border border-udemy-grayBorder shadow-xl shadow-[#2B3960]/5">
+        <div className="bg-white p-8 rounded-3xl border border-brand-line shadow-xl shadow-[#2B3960]/5">
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium flex items-center space-x-2">
               <div className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
               <span>{error}</span>
+            </div>
+          )}
+          {info && (
+            <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium flex items-center space-x-2">
+              <CheckCircle className="w-4 h-4 shrink-0" />
+              <span>{info}</span>
             </div>
           )}
 
@@ -154,7 +172,7 @@ function LoginForm() {
                       required
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-udemy-gray border border-udemy-grayBorder text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
+                      className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-brand-mist border border-brand-line text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
                       placeholder="Kagiso"
                     />
                   </div>
@@ -166,7 +184,7 @@ function LoginForm() {
                     required
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-udemy-gray border border-udemy-grayBorder text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
+                    className="w-full px-4 py-2.5 rounded-xl bg-brand-mist border border-brand-line text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
                     placeholder="Dlamini"
                   />
                 </div>
@@ -182,30 +200,36 @@ function LoginForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-udemy-gray border border-udemy-grayBorder text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-brand-mist border border-brand-line text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
                   placeholder="delegate@institution.gov"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-black mb-1.5">Password</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[#64748b] absolute left-3 top-3" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-udemy-gray border border-udemy-grayBorder text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
-                  placeholder="••••••••"
-                />
+            {!isRegister ? (
+              <div>
+                <label className="block text-xs font-bold text-black mb-1.5">Password</label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#64748b] absolute left-3 top-3" />
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-brand-mist border border-brand-line text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
+                    placeholder="••••••••"
+                  />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-brand-sage/20 border border-brand-sage/40 text-xs text-[#1F2A48] font-medium leading-relaxed">
+                A secure login password will be generated and emailed to you after registration. Your details are saved in the SADI delegate database.
+              </div>
+            )}
 
             {isRegister && (
               <>
-                <div className="space-y-2 pt-2 border-t border-udemy-gray">
+                <div className="space-y-2 pt-2 border-t border-brand-mist">
                   <label className="block text-xs font-bold text-[#2B3960] uppercase tracking-wider">
                     Sponsorship / Funding Model *
                   </label>
@@ -216,7 +240,7 @@ function LoginForm() {
                       className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-center justify-center space-y-1 transition-all ${
                         sponsorType === 'SELF'
                           ? 'bg-[#2B3960]/10 border-[#2B3960] text-[#2B3960] shadow-md shadow-[#2B3960]/10'
-                          : 'bg-white border-udemy-grayBorder text-[#64748b] hover:border-slate-300 hover:bg-udemy-gray'
+                          : 'bg-white border-brand-line text-[#64748b] hover:border-slate-300 hover:bg-brand-mist'
                       }`}
                     >
                       <User className="w-5 h-5 mb-1" />
@@ -230,7 +254,7 @@ function LoginForm() {
                       className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-center justify-center space-y-1 transition-all ${
                         sponsorType === 'ORGANISATION'
                           ? 'bg-[#2B3960]/10 border-[#2B3960] text-[#2B3960] shadow-md shadow-[#2B3960]/10'
-                          : 'bg-white border-udemy-grayBorder text-[#64748b] hover:border-slate-300 hover:bg-udemy-gray'
+                          : 'bg-white border-brand-line text-[#64748b] hover:border-slate-300 hover:bg-brand-mist'
                       }`}
                     >
                       <Building className="w-5 h-5 mb-1" />
@@ -241,7 +265,7 @@ function LoginForm() {
                 </div>
 
                 {sponsorType === 'ORGANISATION' && (
-                  <div className="space-y-4 p-4 rounded-2xl bg-udemy-gray border border-udemy-grayBorder">
+                  <div className="space-y-4 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                     <div className="flex items-center space-x-2 text-xs font-bold text-[#2B3960]">
                       <Building className="w-4 h-4" />
                       <span>Sponsoring Organisation Details</span>
@@ -254,7 +278,7 @@ function LoginForm() {
                         required
                         value={organisationName}
                         onChange={(e) => setOrganisationName(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-udemy-grayBorder text-black text-xs focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-brand-line text-black text-xs focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
                         placeholder="Eskom SOC / Ministry of Finance"
                       />
                     </div>
@@ -266,7 +290,7 @@ function LoginForm() {
                           type="text"
                           value={taxNumber}
                           onChange={(e) => setTaxNumber(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-udemy-grayBorder text-black text-xs focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-brand-line text-black text-xs focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
                           placeholder="4910293847"
                         />
                       </div>
@@ -276,7 +300,7 @@ function LoginForm() {
                           type="text"
                           value={jobTitle}
                           onChange={(e) => setJobTitle(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-udemy-grayBorder text-black text-xs focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-brand-line text-black text-xs focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
                           placeholder="Senior Engineer"
                         />
                       </div>
@@ -288,7 +312,7 @@ function LoginForm() {
                         type="email"
                         value={managerEmail}
                         onChange={(e) => setManagerEmail(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-udemy-grayBorder text-black text-xs focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-brand-line text-black text-xs focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30 placeholder-slate-400"
                         placeholder="hr@organisation.com"
                       />
                     </div>
@@ -302,7 +326,7 @@ function LoginForm() {
                     <select
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
-                      className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-udemy-gray border border-udemy-grayBorder text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30"
+                      className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-brand-mist border border-brand-line text-black text-sm focus:border-[#2B3960] focus:outline-none focus:ring-1 focus:ring-[#2B3960]/30"
                     >
                       <option value="South Africa">South Africa</option>
                       <option value="Kenya">Kenya</option>
@@ -324,7 +348,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full gold-button py-3 rounded-xl font-bold flex items-center justify-center space-x-2 text-sm shadow-lg shadow-udemy-purple/20 disabled:opacity-50"
+              className="w-full btn-primary py-3 rounded-xl font-bold flex items-center justify-center space-x-2 text-sm shadow-lg shadow-brand-navy/20 disabled:opacity-50"
             >
               <span>{loading ? 'Authenticating...' : isRegister ? 'Create Delegate Account' : 'Sign In'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -370,7 +394,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[85vh] flex items-center justify-center bg-udemy-gray">
+        <div className="min-h-[85vh] flex items-center justify-center bg-brand-mist">
           <div className="text-[#2B3960] font-bold text-sm">Loading SADI Authentication Portal...</div>
         </div>
       }
