@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser, logAuditEvent } from '@/lib/auth';
+import { canAccessCourse } from '@/lib/course-access';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +45,9 @@ export async function POST(request: Request) {
     });
 
     if (!exam) return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
+    if (!(await canAccessCourse(user, exam.courseId))) {
+      return NextResponse.json({ error: 'Enrol in this course to take its exam' }, { status: 403 });
+    }
 
     let totalPointsAwarded = 0;
     let totalMaxPoints = 0;

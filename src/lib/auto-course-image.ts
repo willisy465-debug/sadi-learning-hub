@@ -74,7 +74,6 @@ export const VISUAL_TOPICS: VisualTopic[] = [
     query: 'financial audit assurance compliance checklist office',
     photos: [
       'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1586483214898-edaab0b8c1a1?q=80&w=1200&auto=format&fit=crop',
       'https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1200&auto=format&fit=crop',
     ],
   },
@@ -87,7 +86,6 @@ export const VISUAL_TOPICS: VisualTopic[] = [
     query: 'tax revenue office computer screens paperwork',
     photos: [
       'https://images.unsplash.com/photo-1554224154-26032ffc0d07?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1563986768494-4dee2763ff36?q=80&w=1200&auto=format&fit=crop',
     ],
   },
   {
@@ -176,8 +174,6 @@ export const VISUAL_TOPICS: VisualTopic[] = [
     query: 'procurement logistics warehouse containers inventory managers',
     photos: [
       'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1578574577315-52ac87777dfd?q=80&w=1200&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?q=80&w=1200&auto=format&fit=crop',
     ],
   },
   {
@@ -597,10 +593,10 @@ export async function persistCourseCoverImage(input: {
   const pathnameBase = `course-covers/${safeCode}-${topic.id}-${hashSeed(seed).slice(0, 8)}`;
   const prompt = buildCourseImagePrompt(input);
 
-  // 1) Cloud AI via Vercel AI Gateway
-  const cloud = await generateCloudCoverImage(prompt);
+  // 1) Cloud AI, off unless COURSE_COVER_AI=true: it renders garbled lettering into photos
+  const cloud = process.env.COURSE_COVER_AI === 'true' ? await generateCloudCoverImage(prompt) : null;
   if (cloud) {
-    const stored = await storeImageBytes(`${pathnameBase}-cloud`, cloud.buffer, cloud.contentType);
+    const stored = await storeImageBytes(`${pathnameBase}-aigen`, cloud.buffer, cloud.contentType);
     if (stored) return stored;
   }
 

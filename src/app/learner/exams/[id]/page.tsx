@@ -2,6 +2,7 @@ import React from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { canAccessCourse } from '@/lib/course-access';
 import { ExamEngineView } from './ExamEngineView';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,7 @@ export default async function ExamPage({
   });
 
   if (!exam) notFound();
+  if (!(await canAccessCourse(user, exam.courseId))) redirect(`/courses/${exam.course.slug}`);
 
   // Find or create active attempt
   let attempt = await prisma.examAttempt.findFirst({

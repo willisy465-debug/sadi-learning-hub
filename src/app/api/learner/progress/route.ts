@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { canAccessCourse } from '@/lib/course-access';
 import { ensureAutoQuizForCourse, isSelfPacedDelivery } from '@/lib/auto-quiz';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,15 @@ export async function POST(request: Request) {
     const { lessonId, source } = body;
 
     if (!lessonId) return NextResponse.json({ error: 'Lesson ID required' }, { status: 400 });
+
+    const target = await prisma.lesson.findUnique({
+      where: { id: lessonId },
+      select: { module: { select: { courseId: true } } },
+    });
+    if (!target) return NextResponse.json({ error: 'Lesson not found' }, { status: 404 });
+    if (!(await canAccessCourse(user, target.module.courseId))) {
+      return NextResponse.json({ error: 'Enrol in this course to track progress' }, { status: 403 });
+    }
 
     const progressPercent = Math.max(
       0,

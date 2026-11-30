@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Shield, Lock, Mail, User, Building, MapPin, CheckCircle, ArrowRight, KeyRound } from 'lucide-react';
+import { Shield, Lock, Mail, User, Building, MapPin, CheckCircle, ArrowRight } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -97,11 +97,6 @@ function LoginForm() {
     }
   };
 
-  const handleQuickLogin = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword('Password123!');
-  };
-
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-brand-mist relative overflow-hidden">
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-brand-sage/30 rounded-full blur-3xl pointer-events-none" />
@@ -120,31 +115,6 @@ function LoginForm() {
               : 'Sign in to access your courses, certificates & examinations'}
           </p>
         </div>
-
-        {!isRegister && (
-          <div className="bg-white p-4 rounded-2xl border border-brand-line shadow-sm space-y-2">
-            <div className="flex items-center space-x-2 text-xs font-semibold text-[#2B3960]">
-              <KeyRound className="w-4 h-4" />
-              <span>1-Click Demo Login Presets (Password: Password123!)</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('learner@saditraining.com')}
-                className="px-2.5 py-1.5 rounded-lg bg-brand-mist hover:bg-brand-mist text-black text-left border border-brand-line truncate"
-              >
-                👤 Learner Delegate
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('facilitator@saditraining.com')}
-                className="px-2.5 py-1.5 rounded-lg bg-brand-mist hover:bg-brand-mist text-black text-left border border-brand-line truncate"
-              >
-                👨‍🏫 Facilitator
-              </button>
-            </div>
-          </div>
-        )}
 
         <div className="bg-white p-8 rounded-3xl border border-brand-line shadow-xl shadow-[#2B3960]/5">
           {error && (

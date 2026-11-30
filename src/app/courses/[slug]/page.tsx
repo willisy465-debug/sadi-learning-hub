@@ -138,6 +138,27 @@ export default async function CourseDetailPage({
     console.error('Course lookup error:', e);
   }
 
+  if (course) {
+    // Public page: send the outline only, never lesson text, files or exam answers.
+    const isRealVideo = (url?: string | null) =>
+      Boolean(url) && !/dQw4w9WgXcQ|BigBuckBunny|example\.com\/video/i.test(String(url));
+    course = {
+      ...course,
+      examinations: undefined,
+      modules: course.modules.map((m: any) => ({
+        id: m.id,
+        title: m.title,
+        lessons: m.lessons.map((l: any) => ({
+          id: l.id,
+          title: l.title,
+          contentType: l.contentType,
+          durationMinutes: l.durationMinutes,
+          videoUrl: isRealVideo(l.videoUrl) ? 'available' : null,
+        })),
+      })),
+    };
+  }
+
   if (!course) {
     course = fallbackCourses[params.slug];
   }
@@ -162,13 +183,31 @@ export default async function CourseDetailPage({
     }
   }
 
+  let relatedCourses: any[] = [];
+  if (!String(course.id).startsWith('demo-')) {
+    try {
+      const others = await prisma.course.findMany({
+        where: { isPublished: true, id: { not: course.id } },
+        include: { category: true },
+        orderBy: { createdAt: 'desc' },
+        take: 24,
+      });
+      // Same topic first, then the newest from elsewhere.
+      relatedCourses = [
+        ...others.filter((c) => c.categoryId === course.categoryId),
+        ...others.filter((c) => c.categoryId !== course.categoryId),
+      ].slice(0, 4);
+    } catch (e) {
+      console.warn('Related courses lookup failed:', e);
+    }
+  }
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <CourseDetailClient
-        course={course}
-        isEnrolled={isEnrolled}
-        currentUser={user}
-      />
-    </div>
+    <CourseDetailClient
+      course={course}
+      isEnrolled={isEnrolled}
+      currentUser={user}
+      relatedCourses={relatedCourses}
+    />
   );
 }

@@ -23,8 +23,15 @@ function cleanLine(line: string): string {
     .trim();
 }
 
+/** Uploaded file names ("Download: some_file.docx") are not topics. */
+const FILE_NAME = /\.(docx?|pdf|pptx?|xlsx?|mp4|zip)\b|\w+_\w+_\w+/i;
+const HOUSEKEEPING =
+  /assignment question|your own words|(accessing|opening) (microsoft|an excel)|assessment$|^approaching\b|end of (week|module)|getting started/i;
+const DOWNLOAD_LABEL = /(^|\s)download\s*:/i;
+
 function isNoiseTopic(topic: string): boolean {
   const t = topic.trim();
+  if (FILE_NAME.test(t) || DOWNLOAD_LABEL.test(t) || HOUSEKEEPING.test(t)) return true;
   if (t.length < 10) return true;
   if (NOISE_TOPIC.test(t)) return true;
   if (NOISE_PHRASE.test(t)) return true;
@@ -36,6 +43,8 @@ function isUsefulObjective(line: string): boolean {
   const t = cleanLine(line);
   if (t.length < 18) return false;
   if (GENERIC_STORED.test(t)) return false;
+  // Wording from the old generator; the curriculum produces a better version
+  if (/^Apply .+ in workplace scenarios\.?$|^Develop practical skills in /i.test(t)) return false;
   if (isNoiseTopic(t)) return false;
   if (/^understand\s+(overview|introduction)\.?$/i.test(t)) return false;
   if (/^apply practical skills in (overview|introduction|learning outcomes)\.?$/i.test(t)) return false;
@@ -62,6 +71,11 @@ function stripModuleNoise(title: string): string {
     .trim();
 }
 
+/** Lower-cases the first letter, leaving acronyms such as "SWOT" or "AI" alone. */
+function lowerFirst(t: string): string {
+  return /^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+}
+
 function outcomeFromTopic(topic: string): string | null {
   const t = topic.replace(/\?$/, '').replace(/\.$/, '').trim();
   if (!t || isNoiseTopic(t)) return null;
@@ -70,6 +84,10 @@ function outcomeFromTopic(topic: string): string | null {
     const subject = t.replace(/^(what is|what are)\s+/i, '').trim();
     if (subject.length < 6) return null;
     return `Explain ${subject} and when to use it in practice.`;
+  }
+
+  if (/^(?!marketing|accounting|pricing|training|banking|engineering|learning|understanding)[a-z]+ing\b/i.test(t) && !/^using\b/i.test(t)) {
+    return `Practise ${lowerFirst(t)}.`;
   }
 
   if (/^(using|use)\b/i.test(t)) {
@@ -89,10 +107,10 @@ function outcomeFromTopic(topic: string): string | null {
       t
     )
   ) {
-    return `Apply ${t.charAt(0).toLowerCase()}${t.slice(1)} in workplace scenarios.`;
+    return `Understand ${lowerFirst(t)}.`;
   }
 
-  return `Develop practical skills in ${t.charAt(0).toLowerCase()}${t.slice(1)}.`;
+  return `Understand ${lowerFirst(t)}.`;
 }
 
 function fromCurriculum(course: {

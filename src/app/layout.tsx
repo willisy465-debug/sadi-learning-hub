@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, Fraunces } from 'next/font/google';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { getCurrentUser } from '@/lib/auth';
+import { getNavTopics } from '@/lib/nav-topics';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 
@@ -50,12 +51,14 @@ export default async function RootLayout({
     console.error('RootLayout getCurrentUser error:', err);
   }
 
+  const topics = await getNavTopics();
+
   return (
     <html lang="en" className={`${plusJakarta.variable} ${fraunces.variable}`}>
       <body
         className={`${plusJakarta.className} flex flex-col min-h-screen text-slate-700 antialiased font-sans`}
       >
-        <Navbar currentUser={user} />
+        <Navbar currentUser={user} topics={topics} />
         <main className="flex-grow">{children}</main>
         <Footer />
         <SpeedInsights />

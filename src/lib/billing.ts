@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { logAuditEvent } from '@/lib/auth';
-import { sendInvoiceAndReceiptEmail, sendAdminEnrolmentNotice } from '@/lib/mail';
+import { sendInvoiceAndReceiptEmail, sendAdminEnrolmentNotice, sendPendingInvoiceEmail } from '@/lib/mail';
 
 function money(n: number) {
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
@@ -11,48 +11,6 @@ function docNumber(prefix: string) {
   const rand = Math.floor(10000 + Math.random() * 90000);
   return `SADI-${prefix}-${year}-${rand}`;
 }
-
-export type PaidEnrolmentBillingInput = {
-  user: {
-    id: string;
-    email: string;
-    firstName?: string | null;
-    lastName?: string | null;
-  };
-  course: {
-    id: string;
-    code: string;
-    title: string;
-    priceZar?: number | null;
-    priceUsd?: number | null;
-  };
-  cohortId: string;
-  enrolmentId?: string | null;
-  paymentMethod?: string;
-  organisationId?: string | null;
-  /** When provided and non-empty, enrolment is treated as organisation-sponsored. */
-  organisationName?: string | null;
-  country?: string | null;
-};
-
-export type PaidEnrolmentBillingResult = {
-  registrationId: string;
-  registrationNumber: string;
-  invoiceId: string;
-  invoiceNumber: string;
-  receiptNumber: string;
-  paymentId: string;
-  subtotal: number;
-  taxAmount: number;
-  totalAmount: number;
-  currency: string;
-  sponsorshipType: 'ORGANISATION' | 'SELF';
-  billedToName: string;
-  organisationName: string | null;
-  delegateName: string;
-  emailSent: boolean;
-  adminNotified: boolean;
-};
 
 async function resolveOrganisation(input: {
   organisationId?: string | null;
@@ -69,11 +27,11 @@ async function resolveOrganisation(input: {
   if (!name) return null;
 
   const orgCode =
-    'ORG-' + name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || `ORG-${Date.now()}`;
+    'ORG-' + (name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || Date.now());
 
   return prisma.organisation.upsert({
     where: { code: orgCode },
-    update: { name },
+    update: {},
     create: {
       name,
       code: orgCode,
@@ -83,219 +41,259 @@ async function resolveOrganisation(input: {
   });
 }
 
-/**
- * Creates registration + paid invoice + receipt/payment, emails the delegate,
- * and notifies admin/super-user of the enrolment.
- *
- * Invoice billed-to party:
- * - Organisation name when organisation-sponsored
- * - Delegate full name when self-sponsored
- */
-export async function recordPaidEnrolmentBilling(
-  input: PaidEnrolmentBillingInput
-): Promise<PaidEnrolmentBillingResult> {
-  const subtotal = money(Number(input.course.priceZar) || 0);
-  const taxAmount = money(subtotal * 0.15);
-  const totalAmount = money(subtotal + taxAmount);
-  const currency = 'ZAR';
-  const delegateName =
-    `${input.user.firstName || ''} ${input.user.lastName || ''}`.trim() || input.user.email;
-  const paymentMethod = input.paymentMethod || 'CARD';
+const VAT_RATE = 0.15;
+const PAYMENT_TERMS_DAYS = 7;
 
+/**
+ * Records an order awaiting payment: registration + unpaid invoice.
+ * Grants no course access. Access is granted by confirmInvoicePayment().
+ */
+export async function createPendingOrder(input: {
+  user: { id: string; email: string; firstName?: string | null; lastName?: string | null };
+  course: { id: string; code: string; title: string; priceZar?: number | null; priceUsd?: number | null };
+  organisationName?: string | null;
+  country?: string | null;
+}) {
+  const { user, course } = input;
+
+  // Ordering twice returns the invoice that is already open.
+  const open = await prisma.invoice.findFirst({
+    where: {
+      status: { in: ['ISSUED', 'OVERDUE'] },
+      registration: { userId: user.id, courseId: course.id, status: 'SUBMITTED' },
+    },
+    include: { registration: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  if (open?.registration) {
+    return {
+      invoiceNumber: open.invoiceNumber,
+      registrationNumber: open.registration.registrationNumber,
+      currency: open.currency,
+      totalAmount: open.totalAmount,
+      emailSent: false,
+      alreadyOpen: true,
+    };
+  }
+
+  const zar = Number(course.priceZar) || 0;
+  const currency = zar > 0 ? 'ZAR' : 'USD';
+  const subtotal = money(zar > 0 ? zar : Number(course.priceUsd) || 0);
+  const taxAmount = money(subtotal * VAT_RATE);
+  const totalAmount = money(subtotal + taxAmount);
+  const delegateName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email;
   const organisation = await resolveOrganisation({
-    organisationId: input.organisationId,
     organisationName: input.organisationName,
     country: input.country,
-    contactEmail: input.user.email,
+    contactEmail: user.email,
   });
-
-  const isOrgSponsored = Boolean(organisation);
-  const sponsorshipType: 'ORGANISATION' | 'SELF' = isOrgSponsored ? 'ORGANISATION' : 'SELF';
-  const organisationName = organisation?.name || null;
-  // Billed party on invoice/receipt
-  const billedToName = isOrgSponsored ? organisation!.name : delegateName;
-
-  const registrationNumber = docNumber('REG');
-  const invoiceNumber = docNumber('INV');
-  const receiptNumber = docNumber('REC');
-  const transactionRef = `TX-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-  const idempotencyKey = `pay-${input.user.id}-${input.course.id}-${Date.now()}`;
-
-  const sponsorshipNote = isOrgSponsored
-    ? `Organisation-sponsored by ${organisationName}; delegate ${delegateName}`
-    : `Self-sponsored delegate ${delegateName}`;
+  const billedToName = organisation?.name || delegateName;
+  const dueDate = new Date(Date.now() + PAYMENT_TERMS_DAYS * 24 * 60 * 60 * 1000);
 
   const registration = await prisma.registration.create({
     data: {
-      registrationNumber,
-      userId: input.user.id,
-      courseId: input.course.id,
-      cohortId: input.cohortId,
+      registrationNumber: docNumber('REG'),
+      userId: user.id,
+      courseId: course.id,
       organisationId: organisation?.id || undefined,
       totalAmount: subtotal,
       currency,
-      status: 'CONFIRMED',
+      status: 'SUBMITTED',
       deliveryMethod: 'SELF_PACED_VIDEOS',
-      notes: `Paid enrolment via ${paymentMethod}. ${sponsorshipNote}`,
-    },
-  });
-
-  if (input.enrolmentId && !String(input.enrolmentId).startsWith('enrol-')) {
-    try {
-      await prisma.enrolment.update({
-        where: { id: input.enrolmentId },
-        data: { registrationId: registration.id },
-      });
-    } catch {
-      /* enrolment may be ephemeral fallback */
-    }
-  }
-
-  // Link delegate to organisation when sponsored
-  if (organisation) {
-    try {
-      await prisma.organisationUser.upsert({
-        where: {
-          organisationId_userId: {
-            organisationId: organisation.id,
-            userId: input.user.id,
-          },
-        },
-        update: {},
+      notes: `Awaiting payment. ${organisation ? `Sponsored by ${organisation.name}` : 'Self-sponsored'}; delegate ${delegateName}`,
+      invoices: {
         create: {
-          organisationId: organisation.id,
-          userId: input.user.id,
-          isPrimaryAdmin: false,
-        },
-      });
-    } catch {
-      /* ignore link failures */
-    }
-  }
-
-  const invoice = await prisma.invoice.create({
-    data: {
-      invoiceNumber,
-      registrationId: registration.id,
-      organisationId: organisation?.id || undefined,
-      billedToName,
-      billedToEmail: input.user.email,
-      currency,
-      subtotal,
-      taxAmount,
-      discountAmount: 0,
-      totalAmount,
-      paidAmount: totalAmount,
-      balanceDue: 0,
-      dueDate: new Date(),
-      status: 'PAID',
-      invoiceItems: {
-        create: [
-          {
-            description: [
-              `${input.course.code} — ${input.course.title}`,
-              `Enrolled delegate: ${delegateName}`,
-              isOrgSponsored
-                ? `Sponsored by: ${organisationName}`
-                : `Sponsorship: Self-sponsored (${delegateName})`,
-            ].join(' · '),
-            quantity: 1,
-            unitPrice: subtotal,
-            totalPrice: subtotal,
+          invoiceNumber: docNumber('INV'),
+          organisationId: organisation?.id || undefined,
+          billedToName,
+          billedToEmail: user.email,
+          currency,
+          subtotal,
+          taxAmount,
+          totalAmount,
+          paidAmount: 0,
+          balanceDue: totalAmount,
+          dueDate,
+          status: 'ISSUED',
+          invoiceItems: {
+            create: [
+              {
+                description: `${course.code} — ${course.title} · Delegate: ${delegateName}`,
+                quantity: 1,
+                unitPrice: subtotal,
+                totalPrice: subtotal,
+              },
+            ],
           },
-        ],
+        },
       },
     },
-    include: { invoiceItems: true },
+    include: { invoices: true },
   });
+  const invoice = registration.invoices[0];
 
-  const payment = await prisma.payment.create({
-    data: {
-      receiptNumber,
-      invoiceId: invoice.id,
-      registrationId: registration.id,
-      paymentMethod,
-      transactionRef,
-      currency,
-      amount: totalAmount,
-      status: 'COMPLETED',
-      payerEmail: input.user.email,
-      idempotencyKey,
-    },
-  });
-
-  const issuedAt = new Date();
-  const mailResult = await sendInvoiceAndReceiptEmail({
-    email: input.user.email,
+  const mail = await sendPendingInvoiceEmail({
+    email: user.email,
     delegateName,
     billedToName,
-    sponsorshipType,
-    organisationName,
-    courseCode: input.course.code,
-    courseTitle: input.course.title,
-    invoiceNumber,
-    receiptNumber,
-    registrationNumber,
-    paymentMethod,
-    transactionRef,
+    courseCode: course.code,
+    courseTitle: course.title,
+    invoiceNumber: invoice.invoiceNumber,
     currency,
     subtotal,
     taxAmount,
     totalAmount,
-    issuedAt,
-  });
-
-  const adminResult = await sendAdminEnrolmentNotice({
-    delegateName,
-    delegateEmail: input.user.email,
-    billedToName,
-    sponsorshipType,
-    organisationName,
-    courseCode: input.course.code,
-    courseTitle: input.course.title,
-    invoiceNumber,
-    receiptNumber,
-    registrationNumber,
-    paymentMethod,
-    currency,
-    totalAmount,
-    issuedAt,
+    dueDate,
   });
 
   await logAuditEvent(
-    input.user.email,
-    'PAID_ENROLMENT_BILLING',
+    user.email,
+    'ORDER_PLACED',
     'INVOICE',
-    `Enrolment billed (${sponsorshipType}): course ${input.course.code}; billed to ${billedToName}; delegate ${delegateName}; Invoice ${invoiceNumber}; Receipt ${receiptNumber}`,
-    input.user.id,
+    `Order for ${course.code} awaiting payment; invoice ${invoice.invoiceNumber}; ${currency} ${totalAmount.toFixed(2)}`,
+    user.id,
     invoice.id
   );
 
+  return {
+    invoiceNumber: invoice.invoiceNumber,
+    registrationNumber: registration.registrationNumber,
+    currency,
+    totalAmount,
+    emailSent: mail.success,
+    alreadyOpen: false,
+  };
+}
+
+export class PaymentError extends Error {}
+
+/**
+ * The only path that grants access to a purchased course: records the payment,
+ * marks the invoice paid and enrols the delegate, all in one transaction.
+ */
+export async function confirmInvoicePayment(input: {
+  invoiceId: string;
+  paymentMethod: string;
+  transactionRef: string;
+  idempotencyKey: string;
+  actorEmail: string;
+  actorId?: string;
+}) {
+  const result = await prisma.$transaction(async (tx) => {
+    const invoice = await tx.invoice.findUnique({
+      where: { id: input.invoiceId },
+      include: {
+        registration: { include: { user: true, course: true, organisation: true } },
+      },
+    });
+    if (!invoice?.registration) throw new PaymentError('Invoice not found or not linked to a course order');
+    const { registration } = invoice;
+
+    // Claim the invoice first so two confirmations cannot both succeed.
+    const claimed = await tx.invoice.updateMany({
+      where: { id: invoice.id, status: { in: ['ISSUED', 'OVERDUE'] } },
+      data: { status: 'PAID', paidAmount: invoice.totalAmount, balanceDue: 0 },
+    });
+    if (claimed.count !== 1) throw new PaymentError('This invoice is already paid or cancelled');
+
+    const payment = await tx.payment.create({
+      data: {
+        receiptNumber: docNumber('REC'),
+        invoiceId: invoice.id,
+        registrationId: registration.id,
+        paymentMethod: input.paymentMethod,
+        transactionRef: input.transactionRef,
+        currency: invoice.currency,
+        amount: invoice.totalAmount,
+        status: 'COMPLETED',
+        payerEmail: invoice.billedToEmail,
+        idempotencyKey: input.idempotencyKey,
+      },
+    });
+
+    const { course, user } = registration;
+    const cohort =
+      (registration.cohortId ? await tx.cohort.findUnique({ where: { id: registration.cohortId } }) : null) ||
+      (await tx.cohort.findFirst({ where: { courseId: course.id } })) ||
+      (await tx.cohort.create({
+        data: {
+          code: `${course.code}-ONLINE-${new Date().getFullYear()}`,
+          name: `${course.title} - Online Self-Paced`,
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+          courseId: course.id,
+          deliveryMethod: 'SELF_PACED',
+          isAccepting: true,
+          maxCapacity: 500,
+        },
+      }));
+
+    await tx.registration.update({
+      where: { id: registration.id },
+      data: { status: 'CONFIRMED', cohortId: cohort.id },
+    });
+
+    const existing = await tx.enrolment.findFirst({ where: { userId: user.id, courseId: course.id } });
+    const enrolment = existing
+      ? await tx.enrolment.update({ where: { id: existing.id }, data: { registrationId: registration.id } })
+      : await tx.enrolment.create({
+          data: { userId: user.id, courseId: course.id, cohortId: cohort.id, registrationId: registration.id },
+        });
+
+    if (registration.organisationId) {
+      await tx.organisationUser.upsert({
+        where: { organisationId_userId: { organisationId: registration.organisationId, userId: user.id } },
+        update: {},
+        create: { organisationId: registration.organisationId, userId: user.id, isPrimaryAdmin: false },
+      });
+    }
+
+    return { invoice, registration, payment, enrolment };
+  });
+
+  const { invoice, registration, payment, enrolment } = result;
+  const { user, course, organisation } = registration;
+  const delegateName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email;
+  const shared = {
+    delegateName,
+    billedToName: invoice.billedToName,
+    sponsorshipType: (organisation ? 'ORGANISATION' : 'SELF') as 'ORGANISATION' | 'SELF',
+    organisationName: organisation?.name || null,
+    courseCode: course.code,
+    courseTitle: course.title,
+    invoiceNumber: invoice.invoiceNumber,
+    receiptNumber: payment.receiptNumber,
+    registrationNumber: registration.registrationNumber,
+    paymentMethod: payment.paymentMethod,
+    currency: invoice.currency,
+    totalAmount: invoice.totalAmount,
+    issuedAt: payment.createdAt,
+  };
+
+  // The payment is already recorded; a mail failure must not undo it.
+  let emailSent = false;
+  try {
+    const mail = await sendInvoiceAndReceiptEmail({
+      ...shared,
+      email: user.email,
+      transactionRef: payment.transactionRef,
+      subtotal: invoice.subtotal,
+      taxAmount: invoice.taxAmount,
+    });
+    emailSent = mail.success;
+    await sendAdminEnrolmentNotice({ ...shared, delegateEmail: user.email });
+  } catch (mailErr) {
+    console.error('Payment confirmed but email failed:', mailErr);
+  }
+
   await logAuditEvent(
-    'SYSTEM_ADMIN_NOTIFY',
-    'ENROLMENT_RECORDED',
-    'ENROLMENT',
-    `Admin record: ${delegateName} (${input.user.email}) enrolled in ${input.course.code}; ${sponsorshipNote}; paid ${currency} ${totalAmount.toFixed(2)}; receipt ${receiptNumber}`,
-    input.user.id,
-    input.enrolmentId || registration.id
+    input.actorEmail,
+    'PAYMENT_CONFIRMED',
+    'INVOICE',
+    `${invoice.currency} ${invoice.totalAmount.toFixed(2)} confirmed for ${invoice.invoiceNumber}; receipt ${payment.receiptNumber}; ${user.email} enrolled in ${course.code}`,
+    input.actorId,
+    invoice.id
   );
 
-  return {
-    registrationId: registration.id,
-    registrationNumber,
-    invoiceId: invoice.id,
-    invoiceNumber,
-    receiptNumber,
-    paymentId: payment.id,
-    subtotal,
-    taxAmount,
-    totalAmount,
-    currency,
-    sponsorshipType,
-    billedToName,
-    organisationName,
-    delegateName,
-    emailSent: mailResult.success,
-    adminNotified: adminResult.success,
-  };
+  return { receiptNumber: payment.receiptNumber, enrolmentId: enrolment.id, emailSent };
 }

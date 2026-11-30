@@ -24,7 +24,25 @@ type EnrolmentRow = {
   currency: string;
 };
 
+type PendingOrder = {
+  id: string;
+  invoiceNumber: string;
+  createdAt: string;
+  dueDate: string;
+  currency: string;
+  totalAmount: number;
+  billedToName: string;
+  delegateName: string;
+  delegateEmail: string;
+  course: { code: string; title: string };
+};
+
 export default function AdminEnrolmentsPage() {
+  const [pending, setPending] = useState<PendingOrder[]>([]);
+  const [canConfirm, setCanConfirm] = useState(false);
+  const [refs, setRefs] = useState<Record<string, string>>({});
+  const [busyId, setBusyId] = useState('');
+  const [notice, setNotice] = useState('');
   const [rows, setRows] = useState<EnrolmentRow[]>([]);
   const [paidZar, setPaidZar] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -38,11 +56,40 @@ export default function AdminEnrolmentsPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load');
       setRows(data.enrolments || []);
+      setPending(data.pending || []);
+      setCanConfirm(Boolean(data.canConfirmPayments));
       setPaidZar(Number(data.totals?.paidZar) || 0);
     } catch (err: any) {
       setError(err.message || 'Failed to load enrolments');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const confirmPayment = async (order: PendingOrder) => {
+    const amount = `${order.currency} ${order.totalAmount.toLocaleString('en-US')}`;
+    if (!window.confirm(`Confirm that ${amount} was received for ${order.invoiceNumber}? This opens the course for ${order.delegateName}.`)) {
+      return;
+    }
+    setBusyId(order.id);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetch('/api/admin/enrolments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ invoiceId: order.id, reference: refs[order.id] }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to confirm payment');
+      await load();
+      setNotice(
+        `Payment confirmed. ${order.delegateName} can now open ${order.course.title}. Receipt ${data.receiptNumber}${data.emailSent ? ' was emailed.' : ' could not be emailed.'}`
+      );
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setBusyId('');
     }
   };
 
@@ -66,7 +113,7 @@ export default function AdminEnrolmentsPage() {
             Enrolments & Payments
           </h1>
           <p className="text-xs text-slate-500 mt-1 font-medium">
-            Every paid enrolment is recorded here with invoice and receipt numbers for finance and super-admin review.
+            Confirm payments for new orders, and review every enrolment with its invoice and receipt.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -87,6 +134,63 @@ export default function AdminEnrolmentsPage() {
 
       {error ? (
         <div className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-700">{error}</div>
+      ) : null}
+
+      {notice ? (
+        <div role="status" className="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-sm text-emerald-800">
+          {notice}
+        </div>
+      ) : null}
+
+      {pending.length > 0 ? (
+        <section className="rounded-xl border border-brand-line bg-white">
+          <h2 className="px-5 pt-5 text-lg font-semibold text-brand-ink">Awaiting payment ({pending.length})</h2>
+          <p className="px-5 pt-1 text-sm text-slate-600">
+            Confirm an order only after the money shows in your bank account. Confirming opens the course.
+          </p>
+          <ul className="mt-3 divide-y divide-brand-line">
+            {pending.map((o) => (
+              <li key={o.id} className="px-5 py-4 flex flex-wrap items-center gap-4 justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-brand-ink">
+                    {o.delegateName} · {o.course.title}
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    {o.delegateEmail} · {o.invoiceNumber} · billed to {o.billedToName}
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    <strong className="text-brand-ink tabular-nums">
+                      {o.currency} {o.totalAmount.toLocaleString('en-US')}
+                    </strong>{' '}
+                    due {new Date(o.dueDate).toLocaleDateString('en-ZA')}
+                  </p>
+                </div>
+                {canConfirm ? (
+                  <form
+                    className="flex gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      confirmPayment(o);
+                    }}
+                  >
+                    <input
+                      required
+                      minLength={3}
+                      value={refs[o.id] || ''}
+                      onChange={(e) => setRefs((r) => ({ ...r, [o.id]: e.target.value }))}
+                      aria-label={`Payment reference for ${o.invoiceNumber}`}
+                      placeholder="Payment reference"
+                      className="h-10 w-44 px-3 rounded-[10px] border border-brand-line text-sm"
+                    />
+                    <button type="submit" disabled={busyId === o.id} className="btn-outline disabled:opacity-50">
+                      {busyId === o.id ? 'Confirming…' : 'Confirm payment'}
+                    </button>
+                  </form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <div className="overflow-x-auto rounded-xl border border-brand-line bg-white shadow-sm">

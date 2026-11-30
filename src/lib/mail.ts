@@ -318,6 +318,71 @@ export async function sendInvoiceAndReceiptEmail(input: {
   return sendMail({ to: input.email, subject, html, text });
 }
 
+/** Invoice for an order that has not been paid yet. */
+export async function sendPendingInvoiceEmail(input: {
+  email: string;
+  delegateName: string;
+  billedToName: string;
+  courseCode: string;
+  courseTitle: string;
+  invoiceNumber: string;
+  currency: string;
+  subtotal: number;
+  taxAmount: number;
+  totalAmount: number;
+  dueDate: Date;
+}) {
+  const due = input.dueDate.toLocaleDateString('en-ZA', { day: '2-digit', month: 'long', year: 'numeric' });
+  // Bank or payment-link details come from the environment so they are never hard-coded.
+  const howToPay =
+    process.env.PAYMENT_INSTRUCTIONS ||
+    'Reply to this email or contact info@saditraining.com for payment details, quoting the invoice number.';
+  const rows: [string, string][] = [
+    ['Invoice', input.invoiceNumber],
+    ['Billed to', input.billedToName],
+    ['Delegate', input.delegateName],
+    ['Course', `${input.courseCode} — ${input.courseTitle}`],
+    ['Subtotal', formatMoney(input.currency, input.subtotal)],
+    ['VAT (15%)', formatMoney(input.currency, input.taxAmount)],
+    ['Total due', formatMoney(input.currency, input.totalAmount)],
+    ['Pay by', due],
+  ];
+  const text = [
+    `Dear ${input.delegateName},`,
+    '',
+    'Thank you for your order. Your course opens as soon as we confirm your payment.',
+    '',
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+    '',
+    'How to pay:',
+    howToPay,
+    '',
+    'Southern Africa Development Institute (CIPC 2011/070892/23)',
+  ].join('\n');
+  const cell = 'padding:8px;border:1px solid #D5E0DA';
+  const html = `
+  <div style="font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:0 auto;color:#1A2238;line-height:1.5">
+    <div style="background:#2B3960;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0">
+      <h1 style="margin:0;font-size:20px">SADI invoice ${escapeHtml(input.invoiceNumber)}</h1>
+    </div>
+    <div style="border:1px solid #D5E0DA;border-top:none;padding:24px;background:#FBFDFA">
+      <p>Dear <strong>${escapeHtml(input.delegateName)}</strong>,</p>
+      <p>Thank you for your order. Your course opens as soon as we confirm your payment.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        ${rows
+          .map(
+            ([k, v]) =>
+              `<tr><td style="${cell};background:#F4F7F5;width:35%"><strong>${escapeHtml(k)}</strong></td><td style="${cell}">${escapeHtml(v)}</td></tr>`
+          )
+          .join('')}
+      </table>
+      <h2 style="font-size:15px;margin:20px 0 8px;color:#2B3960">How to pay</h2>
+      <p style="white-space:pre-line">${escapeHtml(howToPay)}</p>
+    </div>
+  </div>`;
+  return sendMail({ to: input.email, subject: `SADI invoice ${input.invoiceNumber}: payment needed`, html, text });
+}
+
 /** Notify super admin / finance that a paid enrolment was recorded. */
 export async function sendAdminEnrolmentNotice(input: {
   delegateName: string;

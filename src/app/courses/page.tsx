@@ -8,12 +8,14 @@ export const dynamic = 'force-dynamic';
 export default async function CoursesPage({
   searchParams,
 }: {
-  searchParams?: { delivery?: string };
+  searchParams?: { delivery?: string; category?: string; q?: string };
 }) {
   let categories: any[] = [];
   let courses: any[] = [];
   let currentUser: any = null;
-  const initialDelivery = searchParams?.delivery || 'ONLINE_SELF_PACED';
+  const initialQuery = searchParams?.q || '';
+  const categorySlug = searchParams?.category || '';
+  const initialDelivery = searchParams?.delivery || '';
 
   try {
     currentUser = await getCurrentUser();
@@ -104,30 +106,20 @@ export default async function CoursesPage({
     ];
   }
 
-  return (
-    <div className="bg-white min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-        
-        <div className="space-y-3">
-          <p className="category-label">SADI Online</p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.02em] text-brand-navy">
-            Course catalogue
-          </h1>
-          <p className="text-base text-slate-600 max-w-2xl leading-[1.6]">
-            {courses.length} published programme{courses.length === 1 ? '' : 's'}. Search, filter, and enrol —
-            tuition is set by SADI.
-          </p>
-        </div>
+  const initialCategory = categories.find((c) => c.slug === categorySlug)?.id || '';
 
-      {/* Marketplace Component */}
+  return (
+    <div className="max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      {/* Remount when the URL changes so header search and topic links apply while already here */}
       <CoursesMarketplaceClient
+        key={`${initialDelivery}|${initialCategory}|${initialQuery}`}
         initialCourses={courses}
         categories={categories}
         currentUser={currentUser}
         initialDelivery={initialDelivery}
+        initialCategory={initialCategory}
+        initialQuery={initialQuery}
       />
-
-      </div>
     </div>
   );
 }
