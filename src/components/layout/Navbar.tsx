@@ -14,6 +14,7 @@ import {
   CheckCircle,
   ChevronDown,
   Search,
+  Home,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -146,7 +147,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentUser, topics = [] }) => {
             />
           </Link>
 
-          <div className="relative hidden lg:block" ref={coursesRef}>
+          <Link
+            href="/"
+            aria-current={pathname === '/' ? 'page' : undefined}
+            className={`inline-flex items-center gap-1.5 min-h-[44px] ${navLink('/')}`}
+          >
+            <Home className="w-4 h-4" />
+            Home
+          </Link>
+
+          <div className="relative hidden lg:block lg:-ml-4" ref={coursesRef}>
             <button
               type="button"
               onClick={() => setCoursesOpen((o) => !o)}

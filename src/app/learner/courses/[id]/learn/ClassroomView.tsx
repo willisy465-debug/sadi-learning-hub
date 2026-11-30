@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import {
   ArrowLeft, ArrowRight, Award, BookOpen, CheckCircle2, ChevronDown, Circle,
-  Download, FileText, List, Send, Video, Volume2, X,
+  Download, FileText, Home, List, Send, Video, Volume2, X,
 } from 'lucide-react';
 import { coverFor, displayTitle } from '@/lib/course-display';
 import { ReadingBody } from '@/components/learner/ReadingBody';
@@ -323,6 +323,13 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({ course, userId, us
             className="w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-white/10 shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <Link
+            href="/"
+            aria-label="Home"
+            className="w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-white/10 shrink-0"
+          >
+            <Home className="w-5 h-5" />
           </Link>
           <p className="flex-1 min-w-0 truncate text-base font-bold">{displayTitle(course.title)}</p>
           <div className="hidden sm:flex items-center gap-3 shrink-0">
