@@ -464,6 +464,55 @@
   background: linear-gradient(#5A9F7C, #5A9F7C) 0 92% / 100% 0.12em no-repeat;
 }
 
+/* Home page rolling pictures. --dir is 1 (next) or -1 (previous). */
+@keyframes hero-slide-in {
+  from { transform: translateX(calc(var(--dir) * 100%)); }
+  to { transform: none; }
+}
+
+@keyframes hero-slide-out {
+  from { transform: none; visibility: visible; }
+  to { transform: translateX(calc(var(--dir) * -100%)); visibility: hidden; }
+}
+
+.hero-slide-in {
+  animation: hero-slide-in 700ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.hero-slide-out {
+  animation: hero-slide-out 700ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+/* Slow drift while a picture is on screen. */
+@keyframes hero-drift {
+  from { transform: scale(var(--zoom-now)); }
+  to { transform: scale(calc(var(--zoom-now) * 1.08)); }
+}
+
+.hero-picture {
+  --zoom-now: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 0 10%;
+  animation: hero-drift 9s ease-in-out infinite alternate;
+}
+
+/* Keeps the hero text readable: fades up from the text on phones, from the left on desktop. */
+.hero-shade {
+  background: linear-gradient(to bottom, rgba(26, 34, 56, 0.05) 0, rgba(26, 34, 56, 0.1) 8rem, rgba(26, 34, 56, 0.85) 14rem, rgb(26, 34, 56) 27rem);
+}
+
+@media (min-width: 1024px) {
+  .hero-picture {
+    --zoom-now: var(--zoom);
+  }
+
+  .hero-shade {
+    background: linear-gradient(to right, rgba(26, 34, 56, 0.95) 0, rgba(26, 34, 56, 0.88) 34%, rgba(26, 34, 56, 0.62) 48%, rgba(26, 34, 56, 0.12) 72%, rgba(26, 34, 56, 0.05) 100%);
+  }
+}
+
 .scrollbar-none {
   scrollbar-width: none;
 }
