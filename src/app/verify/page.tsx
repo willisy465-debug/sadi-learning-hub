@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { Shield } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -7,9 +6,9 @@ export const dynamic = 'force-dynamic';
 export default function VerifyLandingPage({
   searchParams,
 }: {
-  searchParams: { code?: string };
+  searchParams: { code?: string | string[] };
 }) {
-  const code = (searchParams.code || '').trim();
+  const code = typeof searchParams.code === 'string' ? searchParams.code.trim().slice(0, 100) : '';
   if (code) {
     redirect(`/verify/${encodeURIComponent(code)}`);
   }
@@ -35,7 +34,9 @@ export default function VerifyLandingPage({
               type="text"
               name="code"
               required
-              placeholder="Enter verification code (e.g. VER-SADI-90412-AD)"
+              maxLength={100}
+              aria-label="Certificate number or verification code"
+              placeholder="Certificate number or verification code"
               className="flex-1 px-4 py-3 rounded-xl border border-brand-line bg-brand-mist text-sm text-brand-ink focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy/20 font-mono"
             />
             <button
@@ -46,10 +47,7 @@ export default function VerifyLandingPage({
             </button>
           </div>
           <p className="text-center text-xs text-slate-500">
-            Try the sample credential:{' '}
-            <Link href="/verify/VER-SADI-90412-AD" className="text-brand-navy font-mono font-bold hover:underline">
-              VER-SADI-90412-AD
-            </Link>
+            Scan the QR code on the certificate or enter the printed number here.
           </p>
         </form>
       </div>

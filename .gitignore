@@ -39,3 +39,5 @@ prisma/*.db-journal
 # uploaded course materials (keep folder)
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+.env*

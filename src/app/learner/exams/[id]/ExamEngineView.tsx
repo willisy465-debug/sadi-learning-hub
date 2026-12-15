@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Clock, ShieldAlert, CheckCircle, Wifi, WifiOff, Send, Award, ArrowLeft, ArrowRight, HelpCircle } from 'lucide-react';
 
@@ -12,13 +13,20 @@ interface ExamEngineViewProps {
   userName: string;
 }
 
+type ExamResult = {
+  isPassed: boolean;
+  scorePercent: number;
+  certificateIssued: boolean;
+  certificateVerificationUrl: string | null;
+};
+
 export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, userId, userEmail, userName }) => {
   const router = useRouter();
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const [timeRemaining, setTimeRemaining] = useState(attempt.timeRemainingSec || exam.timeLimitMinutes * 60);
   const [isOnline, setIsOnline] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedResult, setSubmittedResult] = useState<any>(null);
+  const [submittedResult, setSubmittedResult] = useState<ExamResult | null>(null);
 
   // Answers state keyed by questionId -> { selectedOptionId, essayAnswer }
   const [answers, setAnswers] = useState<Record<string, { selectedOptionId?: string; essayAnswer?: string }>>(() => {
@@ -160,18 +168,29 @@ export const ExamEngineView: React.FC<ExamEngineViewProps> = ({ exam, attempt, u
               </p>
             </div>
 
-            {submittedResult.isPassed && (
+            {submittedResult.isPassed && (submittedResult.certificateVerificationUrl ? (
               <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 max-w-md mx-auto space-y-4">
-                <p className="text-xs font-medium">Your official SADI Verifiable Certificate of Achievement has been generated and signed!</p>
-                <button
-                  onClick={() => router.push('/learner/certificates')}
+                <p className="text-xs font-medium">
+                  {submittedResult.certificateIssued
+                    ? 'Your SADI Certificate of Achievement has been issued.'
+                    : 'Your SADI Certificate of Achievement is available.'}
+                </p>
+                <Link
+                  href="/learner/certificates"
                   className="w-full btn-primary py-3 rounded font-bold text-xs flex items-center justify-center space-x-2"
                 >
                   <Award className="w-4 h-4" />
-                  <span>View & Download My Certificate</span>
-                </button>
+                  <span>View My Certificates</span>
+                </Link>
+                <Link href={submittedResult.certificateVerificationUrl} className="text-xs font-semibold underline">
+                  Verify this certificate
+                </Link>
               </div>
-            )}
+            ) : (
+              <p className="text-sm text-slate-600">
+                You passed the quiz. If you have lessons left, finish them to receive your certificate.
+              </p>
+            ))}
 
             <div>
               <button

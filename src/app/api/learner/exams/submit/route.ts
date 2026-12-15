@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { getCurrentUser, logAuditEvent } from '@/lib/auth';
+import type { Prisma } from '@prisma/client';
+import { prisma, runSerializable } from '@/lib/prisma';
+import { getCurrentUser } from '@/lib/auth';
 import { canAccessCourse } from '@/lib/course-access';
+import { issueCertificateIfEligible } from '@/lib/issue-certificate';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +41,6 @@ export async function POST(request: Request) {
     const exam = await prisma.examination.findUnique({
       where: { id: examinationId },
       include: {
-        course: true,
         questions: { include: { options: true } },
       },
     });
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
     let totalPointsAwarded = 0;
     let totalMaxPoints = 0;
 
-    const responseRecords = [];
+    const responseRecords: Prisma.ExamResponseCreateManyInput[] = [];
 
     for (const q of exam.questions) {
       totalMaxPoints += q.points;
@@ -86,62 +87,31 @@ export async function POST(request: Request) {
     }
 
     const scorePercent = totalMaxPoints > 0 ? (totalPointsAwarded / totalMaxPoints) * 100 : 0;
-    const isPassed = scorePercent >= exam.passMarkPercent;
+    const isPassed = totalMaxPoints > 0 && scorePercent >= exam.passMarkPercent;
 
-    await prisma.examAttempt.update({
-      where: { id: attemptId },
-      data: {
-        status: isPassed ? 'PASSED' : 'FAILED',
-        submittedAt: new Date(),
-        scorePercent,
-        isPassed,
-      },
-    });
-
-    for (const r of responseRecords) {
-      await prisma.examResponse.create({ data: r });
-    }
-
-    if (isPassed) {
-      const firstInitial = (user.firstName?.[0] || 'X').toUpperCase();
-      const lastInitial = (user.lastName?.[0] || 'X').toUpperCase();
-      const certNumber = `SADI-CERT-2026-${Math.floor(10000 + Math.random() * 90000)}`;
-      const verCode = `VER-SADI-${Math.floor(10000 + Math.random() * 90000)}-${firstInitial}${lastInitial}`;
-
-      const existingCert = await prisma.certificate.findFirst({
-        where: {
-          userId: user.userId,
-          courseId: exam.courseId,
+    const result = await runSerializable(async (tx) => {
+      const submitted = await tx.examAttempt.updateMany({
+        where: { id: attemptId, status: 'IN_PROGRESS' },
+        data: {
+          status: isPassed ? 'PASSED' : 'FAILED',
+          submittedAt: new Date(),
+          scorePercent,
+          isPassed,
         },
       });
+      if (!submitted.count) return null;
 
-      if (!existingCert) {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-        const cert = await prisma.certificate.create({
-          data: {
-            certificateNumber: certNumber,
-            verificationCode: verCode,
-            userId: user.userId,
-            courseId: exam.courseId,
-            courseTitle: exam.course.title,
-            learnerName: `${user.firstName} ${user.lastName}`.trim() || user.email,
-            issueDate: new Date(),
-            status: 'VALID',
-            cpdPoints: exam.course.cpdPoints,
-            digitalSignature: `SHA256:${Math.random().toString(36).substring(2)}${Date.now()}`,
-            qrVerificationUrl: `${baseUrl}/verify/${verCode}`,
-          },
-        });
-
-        await logAuditEvent(
-          user.email,
-          'CERTIFICATE_GENERATED',
-          'CERTIFICATE',
-          `Auto-generated certificate ${certNumber} for ${user.firstName} ${user.lastName}`,
-          user.userId,
-          cert.id
-        );
+      if (responseRecords.length) {
+        await tx.examResponse.createMany({ data: responseRecords });
       }
+
+      return isPassed
+        ? issueCertificateIfEligible(tx, { userId: user.userId, courseId: exam.courseId })
+        : { issued: false, certificate: null };
+    });
+
+    if (!result) {
+      return NextResponse.json({ error: 'This attempt has already been submitted' }, { status: 409 });
     }
 
     return NextResponse.json({
@@ -149,6 +119,8 @@ export async function POST(request: Request) {
       scorePercent,
       isPassed,
       attemptId,
+      certificateIssued: result.issued,
+      certificateVerificationUrl: result.certificate ? `/verify/${result.certificate.verificationCode}` : null,
     });
   } catch (error) {
     console.error('Exam submit error:', error);

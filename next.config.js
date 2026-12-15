@@ -19,6 +19,8 @@ const nextConfig = {
       '/admin/**/*': ['./prisma/dev.db'],
       '/learner/**/*': ['./prisma/dev.db'],
       '/courses/**/*': ['./prisma/dev.db'],
+      '/api/admin/certificate-template': ['./node_modules/@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff'],
+      '/api/learner/certificates/**/*': ['./node_modules/@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff'],
     },
   },
 };

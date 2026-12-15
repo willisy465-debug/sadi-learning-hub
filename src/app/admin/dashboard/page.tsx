@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { hasRole } from '@/lib/rbac';
 import { Shield, BookOpen, Users, Building2, DollarSign, FileText, Activity, Award, PlusCircle, ArrowRight } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -92,6 +93,11 @@ export default async function AdminDashboardPage() {
         <div className="bg-white p-5 rounded-xl border border-brand-line space-y-1 shadow-sm">
           <p className="text-[10px] uppercase text-slate-500 font-bold">Issued Certificates</p>
           <p className="text-2xl font-semibold text-emerald-600">{certificatesCount}</p>
+          {hasRole(user, ['PROGRAMME_DIRECTOR']) && (
+            <Link href="/admin/certificates" className="text-xs font-semibold text-brand-navy hover:underline">
+              Certificate template →
+            </Link>
+          )}
         </div>
         <div className="bg-white p-5 rounded-xl border border-brand-line space-y-1 col-span-2 md:col-span-1 shadow-sm">
           <p className="text-[10px] uppercase text-slate-500 font-bold">Total Revenue (ZAR)</p>

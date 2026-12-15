@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma, runSerializable } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 import { canAccessCourse } from '@/lib/course-access';
 import { ensureAutoQuizForCourse, isSelfPacedDelivery } from '@/lib/auto-quiz';
+import { issueCertificateIfEligible } from '@/lib/issue-certificate';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,10 +19,11 @@ export async function POST(request: Request) {
 
     const target = await prisma.lesson.findUnique({
       where: { id: lessonId },
-      select: { module: { select: { courseId: true } } },
+      select: { module: { select: { course: { select: { id: true, deliveryMethod: true } } } } },
     });
     if (!target) return NextResponse.json({ error: 'Lesson not found' }, { status: 404 });
-    if (!(await canAccessCourse(user, target.module.courseId))) {
+    const { id: courseId, deliveryMethod } = target.module.course;
+    if (!(await canAccessCourse(user, courseId))) {
       return NextResponse.json({ error: 'Enrol in this course to track progress' }, { status: 403 });
     }
 
@@ -33,83 +35,39 @@ export async function POST(request: Request) {
       ? Math.max(0, Math.floor(Number(body.lastPosition)))
       : 0;
 
-    const existing = await prisma.learnerProgress.findUnique({
-      where: {
-        userId_lessonId: {
-          userId: user.userId,
-          lessonId,
-        },
-      },
-    });
-
-    const wasCompleted = Boolean(existing?.isCompleted);
-    const isManual = source === 'manual';
-    const autoComplete =
-      body.isCompleted === true ||
-      progressPercent >= 85 ||
-      source === 'download';
-
-    let isCompleted = wasCompleted || autoComplete;
-    if (isManual && typeof body.isCompleted === 'boolean') {
-      isCompleted = Boolean(body.isCompleted);
-    }
-
-    const record = await prisma.learnerProgress.upsert({
-      where: {
-        userId_lessonId: {
-          userId: user.userId,
-          lessonId,
-        },
-      },
-      update: {
-        isCompleted,
-        completedAt: isCompleted ? existing?.completedAt || new Date() : null,
-      },
-      create: {
-        userId: user.userId,
-        lessonId,
-        isCompleted,
-        completedAt: isCompleted ? new Date() : null,
-      },
-    });
-
-    if (source === 'video' && lastPosition > 0) {
-      await prisma.videoProgress.upsert({
-        where: {
-          userId_lessonId: {
-            userId: user.userId,
-            lessonId,
-          },
-        },
-        update: {
-          watchedSeconds: lastPosition,
-          completionPercent: Math.max(progressPercent, isCompleted ? 100 : 0),
-          isCompleted,
-          lastWatchedPosition: lastPosition,
-        },
-        create: {
-          userId: user.userId,
-          lessonId,
-          watchedSeconds: lastPosition,
-          completionPercent: Math.max(progressPercent, isCompleted ? 100 : 0),
-          isCompleted,
-          lastWatchedPosition: lastPosition,
-        },
+    const result = await runSerializable(async (tx) => {
+      const lessonKey = { userId: user.userId, lessonId };
+      const where = { userId_lessonId: lessonKey };
+      const existing = await tx.learnerProgress.findUnique({ where });
+      const isCompleted = source === 'manual' && typeof body.isCompleted === 'boolean'
+        ? body.isCompleted
+        : Boolean(existing?.isCompleted) || body.isCompleted === true || progressPercent >= 85 || source === 'download';
+      const now = new Date();
+      const completedAt = isCompleted ? existing?.completedAt || now : null;
+      const record = await tx.learnerProgress.upsert({
+        where,
+        update: { isCompleted, completedAt },
+        create: { ...lessonKey, isCompleted, completedAt },
       });
-    }
 
-    const lesson = await prisma.lesson.findUnique({
-      where: { id: lessonId },
-      include: { module: true },
-    });
+      if (source === 'video' && lastPosition > 0) {
+        const videoProgress = {
+          watchedSeconds: lastPosition,
+          completionPercent: Math.max(progressPercent, isCompleted ? 100 : 0),
+          isCompleted,
+          lastWatchedPosition: lastPosition,
+        };
+        await tx.videoProgress.upsert({
+          where,
+          update: videoProgress,
+          create: { ...lessonKey, ...videoProgress },
+        });
+      }
 
-    if (lesson) {
-      const courseId = lesson.module.courseId;
-      const totalLessons = await prisma.lesson.count({
+      const totalLessons = await tx.lesson.count({
         where: { module: { courseId } },
       });
-
-      const completedCount = await prisma.learnerProgress.count({
+      const completedCount = await tx.learnerProgress.count({
         where: {
           userId: user.userId,
           isCompleted: true,
@@ -117,60 +75,51 @@ export async function POST(request: Request) {
         },
       });
 
-      const percent = totalLessons > 0 ? (completedCount / totalLessons) * 100 : 0;
+      const courseProgressPercent = totalLessons > 0 ? (completedCount / totalLessons) * 100 : 0;
+      const courseComplete = totalLessons > 0 && completedCount === totalLessons;
+      const enrolmentWhere = { userId: user.userId, courseId };
 
-      await prisma.enrolment.updateMany({
-        where: {
-          userId: user.userId,
-          courseId,
-        },
+      const enrolments = await tx.enrolment.updateMany({
+        where: enrolmentWhere,
         data: {
-          progressPercent: percent,
-          isCompleted: percent >= 100,
-          completedAt: percent >= 100 ? new Date() : null,
+          progressPercent: courseProgressPercent,
+          isCompleted: courseComplete,
+          ...(courseComplete ? {} : { completedAt: null }),
         },
       });
-
-      // When a self-paced course is finished, ensure an auto-generated quiz is available
-      let quizUnlocked = null as any;
-      if (percent >= 100) {
-        const course = await prisma.course.findUnique({
-          where: { id: courseId },
-          select: { deliveryMethod: true },
+      let certificateIssued = false;
+      if (courseComplete && enrolments.count > 0) {
+        await tx.enrolment.updateMany({
+          where: { ...enrolmentWhere, completedAt: null },
+          data: { completedAt: now },
         });
-        if (isSelfPacedDelivery(course?.deliveryMethod)) {
-          try {
-            quizUnlocked = await ensureAutoQuizForCourse(courseId);
-          } catch (e) {
-            console.warn('Auto quiz unlock failed:', e);
-          }
-        }
-
-        return NextResponse.json({
-          success: true,
-          record,
-          progressPercent: isCompleted ? 100 : progressPercent,
-          courseProgressPercent: percent,
-          courseComplete: true,
-          quizUnlocked: quizUnlocked
-            ? { id: quizUnlocked.id, title: quizUnlocked.title, code: quizUnlocked.code }
-            : null,
-        });
+        const certificate = await issueCertificateIfEligible(tx, enrolmentWhere);
+        certificateIssued = certificate.issued;
       }
 
-      return NextResponse.json({
-        success: true,
+      return {
         record,
         progressPercent: isCompleted ? 100 : progressPercent,
-        courseProgressPercent: percent,
-        courseComplete: false,
-      });
-    }
+        courseProgressPercent,
+        courseComplete,
+        certificateIssued,
+      };
+    });
 
+    let quizUnlocked = null;
+    if (result.courseComplete && isSelfPacedDelivery(deliveryMethod)) {
+      try {
+        quizUnlocked = await ensureAutoQuizForCourse(courseId);
+      } catch (e) {
+        console.warn('Auto quiz unlock failed:', e);
+      }
+    }
     return NextResponse.json({
       success: true,
-      record,
-      progressPercent: isCompleted ? 100 : progressPercent,
+      ...result,
+      quizUnlocked: quizUnlocked
+        ? { id: quizUnlocked.id, title: quizUnlocked.title, code: quizUnlocked.code }
+        : null,
     });
   } catch (error) {
     console.error('Progress update error:', error);

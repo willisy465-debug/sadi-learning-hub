@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
-import { Award, Shield, CheckCircle, ExternalLink, Calendar, Download, Printer } from 'lucide-react';
+import { Award, Shield, ExternalLink, Download } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,11 +10,10 @@ export default async function CertificatesPage() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const certificates = await prisma.certificate.findMany({
+  const [certificates, availableTemplate] = await Promise.all([prisma.certificate.findMany({
     where: { userId: user.userId },
-    include: { course: true },
     orderBy: { issueDate: 'desc' },
-  });
+  }), prisma.certificateTemplate.findFirst({ select: { id: true } })]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
@@ -48,7 +47,10 @@ export default async function CertificatesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {certificates.map((cert) => (
+          {certificates.map((cert) => {
+            const valid = cert.status === 'VALID' && (!cert.expiryDate || cert.expiryDate > new Date());
+            const status = !valid && cert.status === 'VALID' ? 'EXPIRED' : cert.status;
+            return (
             <div key={cert.id} className="bg-white p-8 rounded-xl border border-brand-line space-y-6 flex flex-col justify-between hover:border-brand-navy/40 transition-all shadow-md hover:shadow-lg group">
               
               <div className="space-y-4">
@@ -57,8 +59,10 @@ export default async function CertificatesPage() {
                     <Shield className="w-5 h-5 text-brand-navy" />
                     <span className="font-mono text-xs font-bold text-brand-navy">{cert.certificateNumber}</span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200">
-                    STATUS: {cert.status}
+                  <span className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold border ${valid
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                    STATUS: {status}
                   </span>
                 </div>
 
@@ -79,11 +83,17 @@ export default async function CertificatesPage() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-brand-line flex items-center justify-between gap-3">
+              <div className="pt-4 border-t border-brand-line flex flex-wrap items-center gap-3">
+                {valid && (cert.templateId || availableTemplate) && (
+                  <a href={`/api/learner/certificates/${cert.id}/pdf`} className="btn-primary py-2.5 text-xs">
+                    <Download className="w-3.5 h-3.5" /> Download PDF
+                  </a>
+                )}
                 <Link
                   href={`/verify/${cert.verificationCode}`}
                   target="_blank"
-                  className="flex-1 btn-primary py-2.5 text-xs flex items-center justify-center space-x-2"
+                  rel="noopener noreferrer"
+                  className="btn-secondary py-2.5 text-xs"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Public QR Verification Link</span>
@@ -91,7 +101,8 @@ export default async function CertificatesPage() {
               </div>
 
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

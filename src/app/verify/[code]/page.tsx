@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
-import { Shield, Award, CheckCircle2, AlertTriangle, Building, Lock, XCircle } from 'lucide-react';
+import { Shield, Award, CheckCircle2, AlertTriangle, Building, XCircle } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,16 +11,16 @@ export default async function CertificateVerificationPage({
 }: {
   params: { code: string };
 }) {
-  const code = decodeURIComponent(params.code || '').trim();
+  const code = (params.code || '').trim().toUpperCase();
 
-  let certificate: any = null;
+  let certificate = null;
   let lookupError = false;
 
   try {
-    if (code) {
-      certificate = await prisma.certificate.findUnique({
-        where: { verificationCode: code },
-        include: { course: true, user: true },
+    if (/^[A-Z0-9-]{1,100}$/.test(code)) {
+      certificate = await prisma.certificate.findFirst({
+        where: { OR: [{ verificationCode: code }, { certificateNumber: code }] },
+        include: { course: { select: { code: true } } },
       });
     }
   } catch (err) {
@@ -76,7 +76,9 @@ export default async function CertificateVerificationPage({
               type="text"
               name="code"
               defaultValue={code}
-              placeholder="Enter verification code (e.g. VER-SADI-90412-AD)"
+              placeholder="Certificate number or verification code"
+              aria-label="Certificate number or verification code"
+              maxLength={100}
               className="flex-1 px-4 py-3 rounded-xl border border-brand-line bg-brand-mist text-sm text-brand-ink focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy/20 font-mono"
             />
             <button
@@ -102,7 +104,7 @@ export default async function CertificateVerificationPage({
                 <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
                 <div>
                   <p className="text-sm font-bold uppercase tracking-wide">VERIFIED & VALID SADI CREDENTIAL</p>
-                  <p className="text-xs text-emerald-600/80">This certificate is authentic and registered with SADI CIPC 2011/070892/23.</p>
+                  <p className="text-xs text-emerald-800">This certificate is authentic in the SADI register. Compare the learner name, course, issue date and certificate number against the document.</p>
                 </div>
               </div>
               <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-mono text-xs font-bold shrink-0 border border-emerald-200">
@@ -115,7 +117,6 @@ export default async function CertificateVerificationPage({
               <div className="space-y-1 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Certificate Holder</p>
                 <p className="text-base font-bold text-brand-ink">{certificate.learnerName}</p>
-                <p className="text-slate-600">{certificate.user?.email}</p>
               </div>
 
               <div className="space-y-1 p-4 rounded-2xl bg-brand-mist border border-brand-line">
@@ -133,7 +134,7 @@ export default async function CertificateVerificationPage({
               <div className="space-y-1 p-4 rounded-2xl bg-brand-mist border border-brand-line">
                 <p className="text-slate-500 font-semibold uppercase text-[10px]">Date of Issuance</p>
                 <p className="text-sm font-bold text-slate-800">
-                  {new Date(certificate.issueDate).toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  {certificate.issueDate.toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Africa/Johannesburg' })}
                 </p>
               </div>
 
@@ -145,16 +146,6 @@ export default async function CertificateVerificationPage({
                 </p>
               </div>
 
-            </div>
-
-            <div className="p-4 rounded-2xl bg-brand-mist border border-brand-line space-y-2">
-              <div className="flex items-center space-x-2 text-slate-600 text-[11px] font-semibold">
-                <Lock className="w-3.5 h-3.5 text-brand-navy" />
-                <span>Digital SHA-256 Cryptographic Signature</span>
-              </div>
-              <p className="font-mono text-[10px] text-slate-600 break-all bg-white p-2 rounded-lg border border-brand-line">
-                {certificate.digitalSignature}
-              </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-brand-line">
